@@ -5,6 +5,8 @@ title: "AI Cognitive Twin Protocol & 4-Tier Environment Map"
 description: "Defines the 4-tier infrastructure topology and Cognitive Twin alignment for SongketMail."
 topics: ["dsom", "cognitive-twin", "topology", "governance", "infrastructure"]
 timestamp: "2026-12-01T10:38:15+08:00"
+resource: "file:///docs/AI-COGNITIVE-TWIN-PROTOCOL.md"
+status: stable
 ---
 
 # AI Cognitive Twin Protocol & 4-Tier Environment Map

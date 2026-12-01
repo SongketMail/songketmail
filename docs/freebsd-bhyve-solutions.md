@@ -6,6 +6,7 @@ description: "Comprehensive guide to FreeBSD deployment options, FreeBSD Jails, 
 resource: "file:///docs/freebsd-bhyve-solutions.md"
 timestamp: 2026-07-25T12:00:00Z
 topics: [freebsd, bhyve, hypervisor, virtualization, jails, zfs, networking, songketmail]
+status: stable
 ---
 
 # 🐝 Part 26: FreeBSD Options & Bhyve Hypervisor Architecture

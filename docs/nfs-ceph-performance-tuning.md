@@ -6,6 +6,7 @@ description: "A comprehensive performance tuning guide for NFS v4.2 server/clien
 resource: "file:///docs/nfs-ceph-performance-tuning.md"
 timestamp: 2026-09-05T12:00:00Z
 topics: [nfs, ceph, rbd, fio, performance, tuning, nvme, proxmox, songketmail]
+status: stable
 ---
 # 🚀 NFS v4.2 & Ceph RBD Performance Tuning Guide
 

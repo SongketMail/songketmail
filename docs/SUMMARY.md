@@ -6,6 +6,7 @@ description: "Chronological index and navigation structure of the SongketMail do
 resource: "file:///docs/SUMMARY.md"
 timestamp: 2026-07-04T12:00:00Z
 topics: [summary, index, navigation]
+status: stable
 ---
 # Summary
 

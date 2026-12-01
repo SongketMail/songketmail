@@ -102,16 +102,18 @@ def test_smallstep_quadlet_template():
     content = _read_file(path)
     assert "[Container]" in content
     assert "smallstep/step-ca" in content
-    assert "NetworkAlias=ca.songketmail.internal" in content
+    pod_tpl = _read_file(os.path.join(QUADLET_DIR, "skm_service_pod.pod"))
+    assert "NetworkAlias=ca.songketmail.internal" in pod_tpl
     assert "Environment=DOCKER_STEPCA_INIT_ACME=acme" in content
-    assert "PublishPort=9000:9000" in content
+    assert "PublishPort=9000:9000" in pod_tpl
     assert "Pod={{ cluster_prefix }}_smallstep.pod" in content
 
 
 def test_proxy_quadlet_security_env_vars():
     """Verifies ACMEv2, Smallstep CA and JMAP route settings in proxy.container."""
     proxy = _read_file(os.path.join(QUADLET_DIR, "proxy.container"))
-    assert "PublishPort={{ jmap_port }}:8443" in proxy
+    pod_tpl = _read_file(os.path.join(QUADLET_DIR, "skm_service_pod.pod"))
+    assert "PublishPort={{ jmap_port }}:8443" in pod_tpl
     assert "Environment=USE_ACME=yes" in proxy
     assert "Environment=ACME_DIRECTORY_URL={{ smallstep_ca_url }}/acme/acme/directory" in proxy
     assert "Environment=ACME_CA_CERT_PATH=/etc/ssl/smallstep-certs/root_ca.crt" in proxy

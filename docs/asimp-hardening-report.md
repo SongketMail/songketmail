@@ -6,6 +6,7 @@ description: "A comprehensive dual-engine security hardening report demonstratin
 resource: "file:///docs/asimp-hardening-report.md"
 timestamp: 2026-08-07T14:49:14Z
 topics: [security, hardening, asimp, audit, compliance]
+status: stable
 ---
 # 🛡️ ASIMP OS Hardening and Compliance Report
 

@@ -6,6 +6,7 @@ description: "Collaborative workflows, AI agent profiles, semantic discovery str
 resource: "file:///docs/ai-dev.md"
 timestamp: 2026-07-04T09:40:04Z
 topics: [ai, gemini, jules, workflow]
+status: stable
 ---
 # 🤖 AI-Assisted Development: Gemini + Jules
 

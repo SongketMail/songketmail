@@ -6,6 +6,7 @@ description: "Comparing RustFS, MinIO, SeaweedFS, Garage, and Ceph, explaining t
 resource: "file:///docs/s3-storage.md"
 timestamp: 2026-08-11T19:00:00Z
 topics: [s3, rustfs, minio, seaweedfs, garage, dovecot]
+status: stable
 ---
 # 🪣 S3-Compatible Object Storage Options
 

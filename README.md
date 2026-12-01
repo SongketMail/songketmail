@@ -6,6 +6,7 @@ description: "An enterprise-grade, highly secure, and horizontally scalable emai
 resource: "file:///README.md"
 timestamp: 2026-07-04T09:40:04Z
 topics: [readme, general-info, overview]
+status: stable
 ---
 # SongketMail — Podman Email Server Deployment Fabric
 

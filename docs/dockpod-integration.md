@@ -6,6 +6,7 @@ description: "A deep architectural analysis of integrating DockPod as a lightwei
 resource: "file:///docs/dockpod-integration.md"
 timestamp: 2026-07-04T12:00:00Z
 topics: [dockpod, podman, mcp, control-plane, management]
+status: stable
 ---
 # 📊 DockPod Integration: Unprivileged Podman & Agentic Management
 

@@ -6,6 +6,7 @@ description: "A comprehensive map linking all automated Ansible playbooks to the
 resource: "file:///docs/ansible-playbook-map.md"
 timestamp: 2026-07-25T14:00:00Z
 topics: [ansible, playbook-map, deployment, monitoring, operations]
+status: stable
 ---
 
 # 🤖 Ansible Playbook and Related Documents Map

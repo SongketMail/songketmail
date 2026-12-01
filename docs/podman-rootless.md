@@ -6,6 +6,7 @@ description: "Advanced rootless capabilities using systemd Quadlets, keep-id nam
 resource: "file:///docs/podman-rootless.md"
 timestamp: 2026-07-04T09:40:04Z
 topics: [podman, rootless, quadlet, systemd, containers]
+status: stable
 ---
 # 🐳 Rootless Podman 5+ & Quadlet Orchestration
 

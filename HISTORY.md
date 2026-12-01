@@ -5,6 +5,8 @@ title: "SongketMail Project History"
 description: "High-level milestone history for the SongketMail infrastructure and DSOM alignment."
 topics: ["history", "ledger", "milestones", "dsom"]
 timestamp: "2026-12-01T10:38:15+08:00"
+resource: "file:///HISTORY.md"
+status: stable
 ---
 
 # Project History

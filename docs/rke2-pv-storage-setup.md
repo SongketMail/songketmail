@@ -6,6 +6,7 @@ description: "Detailed operational guide and architectural specification for set
 resource: "file:///docs/rke2-pv-storage-setup.md"
 timestamp: 2026-08-25T12:00:00Z
 topics: [kubernetes, rke2, ceph, nfs, pv, storage, proxmox, songketmail]
+status: stable
 ---
 
 # Persistent Volume (PV) Storage Server Setup & RKE2 Storage Architecture

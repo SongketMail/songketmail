@@ -6,6 +6,7 @@ description: "Review and adoption assessment of the DSOM Ansible Configuration G
 resource: "file:///docs/ANSIBLE-ADOPTION-REVIEW.md"
 timestamp: 2026-07-25T13:00:00Z
 topics: [ansible, review, adoption, architecture, sovereign, compliance]
+status: stable
 ---
 
 # 🤖 Ansible Configuration Review and Adoption Assessment

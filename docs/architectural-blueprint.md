@@ -6,6 +6,7 @@ description: "Cohesive architectural overview, network flows, containerized serv
 resource: "file:///docs/architectural-blueprint.md"
 timestamp: 2026-07-04T09:40:04Z
 topics: [architecture, blueprint, topology, service-fabric]
+status: stable
 ---
 # 🏗️ SongketMail Architectural Blueprint
 

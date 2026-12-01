@@ -5,6 +5,8 @@ title: "Podman 5.7.0 Quadlet Live Deployment Findings & Fixes"
 description: "Team report documenting real-world bugs discovered and resolved during live rootless Podman 5.7.0 Quadlet deployment."
 topics: ["podman", "quadlet", "bugs", "deployment", "findings"]
 timestamp: "2026-12-01T11:56:00+08:00"
+resource: "file:///docs/podman-deployment-findings.md"
+status: stable
 ---
 
 # Podman 5.7.0 Quadlet Live Deployment Findings & Fixes

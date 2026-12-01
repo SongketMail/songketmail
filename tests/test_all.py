@@ -214,7 +214,7 @@ def test_quadlet_template_integrity(tpl_filepath):
 @pytest.mark.parametrize("port", [443, 465, 587, 993])
 def test_ingress_ports_definition(port):
     """Verifies that the core mail ingress ports match step 1.5 specifications."""
-    proxy_tpl = "roles/podman_quadlet/templates/proxy.container"
+    proxy_tpl = "roles/podman_quadlet/templates/skm_service_pod.pod"
     assert os.path.exists(proxy_tpl), "BunkerWeb proxy.container template must exist"
 
     with open(proxy_tpl, encoding="utf-8") as f:

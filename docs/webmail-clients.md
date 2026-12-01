@@ -6,6 +6,7 @@ description: "Evaluating containerized webmail clients (Roundcube, SnappyMail, R
 resource: "file:///docs/webmail-clients.md"
 timestamp: 2026-07-04T09:40:04Z
 topics: [webmail, roundcube, snappymail, rainloop, nextcloud]
+status: stable
 ---
 # 📧 Open-Source Webmail Clients Comparison
 

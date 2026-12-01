@@ -6,6 +6,7 @@ description: "Enterprise-grade, highly secure, and horizontally scalable email s
 resource: "file:///docs/README.md"
 timestamp: 2026-07-04T09:40:04Z
 topics: [documentation, index, user-guide]
+status: stable
 ---
 # SongketMail Documentation Book
 

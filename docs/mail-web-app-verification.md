@@ -6,6 +6,7 @@ description: "Programmatic audit and validation of core email services and Bunke
 resource: "file:///docs/mail-web-app-verification.md"
 timestamp: 2026-08-10T04:00:36Z
 topics: [ingress, webmail, port-binding, verification, compliance]
+status: stable
 ---
 
 # 📧 Mail Web Application Ingress Verification (Step 1.5)

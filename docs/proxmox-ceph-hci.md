@@ -6,6 +6,7 @@ description: "A deep dive research guide on deploying a hyper-converged Proxmox 
 resource: "file:///docs/proxmox-ceph-hci.md"
 timestamp: 2026-08-12T12:00:00Z
 topics: [proxmox, ceph, hyper-converged, rbd, cephfs, ubuntu]
+status: stable
 ---
 # 📦 Proxmox and Ceph Hyper-Converged Cluster Integration
 

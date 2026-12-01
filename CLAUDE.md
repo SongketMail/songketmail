@@ -4,6 +4,8 @@ type: "instructions"
 title: "Claude Agent Instruction & Sovereign Gateway"
 timestamp: "2026-09-05T18:00:00Z"
 topics: ["claude", "dsom", "instructions"]
+resource: "file:///CLAUDE.md"
+status: stable
 ---
 
 # Claude Agent Instruction: DSOM Sovereign Brain Active

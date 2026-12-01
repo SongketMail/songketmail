@@ -5,6 +5,8 @@ title: "SongketMail Changelog"
 description: "Chronological record of notable changes to the SongketMail deployment fabric."
 topics: ["changelog", "ledger", "releases", "dsom"]
 timestamp: "2026-12-01T10:38:15+08:00"
+resource: "file:///CHANGELOG.md"
+status: stable
 ---
 
 # Changelog

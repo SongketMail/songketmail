@@ -6,6 +6,7 @@ description: "Legal notice regarding privacy, design assumptions, training purpo
 resource: "file:///docs/legal-notice.md"
 timestamp: 2026-07-25T12:00:00Z
 topics: [legal, privacy, assumption, disclaimer]
+status: stable
 ---
 # ⚖️ Legal Notice: Privacy & Assumptions
 

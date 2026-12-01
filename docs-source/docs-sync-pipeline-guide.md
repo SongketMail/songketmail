@@ -6,6 +6,7 @@ description: "Comprehensive guide to configuring, troubleshooting, and maintaini
 resource: "file:///docs/docs-sync-pipeline-guide.md"
 timestamp: 2026-08-22T12:00:00Z
 topics: [github-actions, mintlify, docs-sync, secrets, automation, songketmail]
+status: stable
 ---
 
 # 📚 Part 27: Documentation Sync Pipeline & GitHub Actions Setup Guide

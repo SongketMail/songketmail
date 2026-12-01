@@ -6,6 +6,7 @@ description: "Deployment guide for isolating and grouping SongketMail fabrics us
 resource: "file:///docs/podman-namespace-deployment.md"
 timestamp: "2026-12-01T10:36:42+08:00"
 topics: [deployment, podman, quadlet, namespace, multi-tenant, ansible]
+status: stable
 ---
 
 # Podman Namespace-Style Multi-Tenant Deployment Guide

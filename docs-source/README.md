@@ -8,6 +8,8 @@ topics:
   - "docs-source"
   - "github-actions"
   - "sync-pipeline"
+resource: "file:///docs-source/README.md"
+status: stable
 ---
 
 # SongketMail Docs Repo

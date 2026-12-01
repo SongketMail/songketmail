@@ -6,6 +6,7 @@ description: "Step-by-step instructions on activating, configuring, and automati
 resource: "file:///docs/github-pages-setup.md"
 timestamp: 2026-07-04T09:40:04Z
 topics: [github-pages, jekyll, deployment, automation]
+status: stable
 ---
 # 🌐 Comprehensive Guide: Setting up GitHub Pages for SongketMail
 

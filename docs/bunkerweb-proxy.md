@@ -6,6 +6,7 @@ description: "Terminating SSL/TLS certificates and reverse proxying HTTP webmail
 resource: "file:///docs/bunkerweb-proxy.md"
 timestamp: 2026-07-04T09:40:04Z
 topics: [bunkerweb, proxy, waf, ssl, client-ip]
+status: stable
 ---
 # 🛡️ BunkerWeb Proxy and Mail Protocol Handling
 

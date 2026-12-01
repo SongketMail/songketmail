@@ -6,6 +6,7 @@ description: "SOP detailing how AI agents and human operators leverage OKF YAML 
 resource: "file:///docs/SOP-KNOWLEDGE-FIRST-DISCOVERY.md"
 timestamp: 2026-07-25T12:05:00Z
 topics: [okf, discovery, context-management, brain, dsom, SOP]
+status: stable
 ---
 
 # 📚 SOP: Local Knowledge-First Discovery & OKF Context Protocol

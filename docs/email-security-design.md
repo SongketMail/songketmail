@@ -6,6 +6,7 @@ description: "Architecture specification covering end-to-end transport security 
 resource: "file:///docs/email-security-design.md"
 timestamp: 2026-08-19T12:00:00Z
 topics: [security, email-security, dane, mta-sts, acmev2, smallstep, openpgp, smime, jmap, rust, ansible]
+status: stable
 ---
 
 # Part 25: Email Security from the Wire to the Mailbox, JMAP Protocol & ACME Management

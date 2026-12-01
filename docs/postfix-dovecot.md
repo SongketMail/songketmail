@@ -6,6 +6,7 @@ description: "Inbound email routing, Local Mail Transport Protocol (LMTP) delive
 resource: "file:///docs/postfix-dovecot.md"
 timestamp: 2026-07-04T09:40:04Z
 topics: [postfix, dovecot, email, lmtp, postgresql]
+status: stable
 ---
 # ✉️ Postfix & Dovecot Integration Patterns
 

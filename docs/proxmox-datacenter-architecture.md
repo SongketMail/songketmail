@@ -6,6 +6,7 @@ description: "A comprehensive technical design for a multi-tier Proxmox VE hyper
 resource: "file:///docs/proxmox-datacenter-architecture.md"
 timestamp: 2026-08-25T12:00:00Z
 topics: [proxmox, ceph, architecture, songketmail, datacentre, security]
+status: stable
 ---
 
 # Proxmox VE Enterprise Datacentre Infrastructure Specification

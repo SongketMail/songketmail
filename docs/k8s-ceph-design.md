@@ -6,6 +6,7 @@ description: "A comprehensive technical specification for SongketMail Kubernetes
 resource: "file:///docs/k8s-ceph-design.md"
 timestamp: 2026-08-20T12:00:00Z
 topics: [kubernetes, rke2, k3s, ceph, architecture, container, songketmail]
+status: stable
 ---
 
 # Enterprise Kubernetes & Distributed Ceph Architecture Specification

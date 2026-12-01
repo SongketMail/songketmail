@@ -6,6 +6,7 @@ description: "A comprehensive compilation of all external resources, URLs, websi
 resource: "file:///docs/references.md"
 timestamp: 2026-07-04T09:40:04Z
 topics: [references, resources, documentation]
+status: stable
 ---
 # 📚 Project References and Compiled Resources
 

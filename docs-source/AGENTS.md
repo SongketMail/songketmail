@@ -8,6 +8,8 @@ topics:
   - "docs-source"
   - "songketmail"
   - "ai-instructions"
+resource: "file:///docs-source/AGENTS.md"
+status: stable
 ---
 
 # SongketMail Documentation Source Instructions

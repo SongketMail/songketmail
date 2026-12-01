@@ -6,6 +6,7 @@ description: "Welcome to SongketMail, an enterprise-grade, highly secure, and sc
 resource: "file:///docs/index.md"
 timestamp: 2026-07-04T12:00:00Z
 topics: [songketmail, email, portal, documentation]
+status: stable
 ---
 # 🏠 SongketMail: Secure Email Server Fabric
 

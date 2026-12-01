@@ -6,6 +6,7 @@ description: "Operational manual, architectural specifications, and compliance r
 resource: "file:///AGENTS.md"
 timestamp: 2026-07-04T12:00:00Z
 topics: [agents, reference-manual, compliance, workspace]
+status: stable
 ---
 
 # 🤖 SongketMail Agent & AI Workspace Reference Manual

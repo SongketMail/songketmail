@@ -6,6 +6,7 @@ description: "Enforcing Fully Qualified Collection Names (FQCN), privilege escal
 resource: "file:///docs/ansible-fqcn.md"
 timestamp: 2026-07-04T09:40:04Z
 topics: [ansible, fqcn, automation, compliance]
+status: stable
 ---
 # 🤖 Automation Framework and FQCN Compliance Standards
 

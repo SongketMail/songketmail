@@ -6,6 +6,7 @@ description: "A comprehensive technical design for a geodistributed multi-region
 resource: "file:///docs/regional-design-proxmox-ceph.md"
 timestamp: 2026-08-14T12:00:00Z
 topics: [proxmox, ceph, regional, geolocation, almalinux, architecture]
+status: stable
 ---
 
 # Geolocated Regional Data Center Infrastructure Specification

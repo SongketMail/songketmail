@@ -6,6 +6,7 @@ description: "A comprehensive guide on deploying an independent 3-node Ceph stor
 resource: "file:///docs/ceph-ubuntu-deployment.md"
 timestamp: 2026-08-12T12:00:00Z
 topics: [ceph, ubuntu, almalinux, proxmox, deployment, rbd, architecture]
+status: stable
 ---
 # 📦 Ceph Native Deployment on Ubuntu 26.04 & AlmaLinux 9.6
 

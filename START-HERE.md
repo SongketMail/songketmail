@@ -7,6 +7,7 @@ topics: ["onboarding", "dsom", "songketmail", "guide"]
 sources: ["README.md", "docs/index.md"]
 verified: true
 status: "active"
+resource: "file:///START-HERE.md"
 ---
 
 # 🚀 SongketMail :: Start Here
