@@ -1,0 +1,22 @@
+# SongketMail — LLMs.txt AI Sitemap
+> Enterprise-grade, rootless Podman 5.7.0 & Ansible email server deployment fabric following Deep State of Mind (DSOM) Protocol and OKF v0.2.
+
+## Core Entry Points
+- [README.md](README.md): Project overview, Persistence Trinity, and Triple-Ledger links.
+- [START-HERE.md](START-HERE.md): Quickstart onboarding.
+- [AGENTS.md](AGENTS.md): Root AI gateway.
+- [.agents/AGENTS.md](.agents/AGENTS.md): Full SongketMail AI rulebook.
+- [CHANGELOG.md](CHANGELOG.md): Chronological release & change ledger.
+- [HISTORY.md](HISTORY.md): High-level milestone history.
+
+## Spatial Memory (.agents/brain/)
+- [.agents/brain/active_context_manifest.md](.agents/brain/active_context_manifest.md)
+- [.agents/brain/palace_registry.md](.agents/brain/palace_registry.md)
+- [.agents/brain/task.md](.agents/brain/task.md)
+- [.agents/brain/walkthrough.md](.agents/brain/walkthrough.md)
+
+## Governance & Architecture
+- [docs/AI-COGNITIVE-TWIN-PROTOCOL.md](docs/AI-COGNITIVE-TWIN-PROTOCOL.md): 4-Tier Environment Map (T1-T4).
+- [docs/podman-namespace-deployment.md](docs/podman-namespace-deployment.md): Multi-tenant Podman grouping.
+- [docs/podman-deployment-findings.md](docs/podman-deployment-findings.md): Live Podman 5.7.0 Quadlet findings.
+- [docs/OKF-ADOPTION-GUIDE.md](docs/OKF-ADOPTION-GUIDE.md): Open Knowledge Format guide.

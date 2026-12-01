@@ -27,7 +27,7 @@ def get_all_markdown_files():
             if f.endswith('.md'):
                 md_files.append(os.path.join(root, f))
     md_files = sorted(list(set(md_files)))
-    assert len(md_files) == 62, f"Expected 62 Markdown files, found {len(md_files)}"
+    assert len(md_files) == 66, f"Expected 66 Markdown files, found {len(md_files)}"
     return md_files
 
 
