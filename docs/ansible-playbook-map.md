@@ -1,5 +1,5 @@
 ---
-okf_version: 0.1
+okf_version: \"0.2\"
 type: documentation
 title: "Ansible Playbook and Related Documents Map"
 description: "A comprehensive map linking all automated Ansible playbooks to their corresponding operational, monitoring, and deployment documents."

@@ -20,6 +20,11 @@ SongketMail Infrastructure, Storage Performance Tuning, and Jules Historical Arc
 - **Molecule Testing**: `ceph_deploy/molecule/default/` (`molecule.yml`, `converge.yml`, `verify.yml`).
 - **Playwright E2E Tests**: `tests/test_playwright_e2e.py` (Fixed socket server context management).
 - **Unit Test Suite**: 681+ test cases passing 100% under pytest (`tests/test_all.py`, `tests/test_benchmark_ceph_rbd_fio.py`, `tests/test_playwright_e2e.py`, etc.).
+- **Podman 5.7.0 Skill**: `.agents/skills/managing-podman/SKILL.md` (Rootless Podman, Quadlets, Buildah, Skopeo, Docker parity).
+- **Podman Namespace-Like Grouping**:
+  - **Pod Grouping**: `PodName={{ cluster_prefix }}_pod` with `UserNS=keep-id:uid={{ songketmail_uid }},gid={{ songketmail_gid }}`.
+  - **Network & Label Grouping**: `NetworkName={{ podman_network_name }}` and `Label=fabric_cluster={{ cluster_prefix }}` (filter via `podman ps --filter label=fabric_cluster=<cluster_prefix>`).
+  - **Rootless User Isolation**: Parameterized via `songketmail_user`, `songketmail_uid`, `songketmail_gid`, and `storage_base_path` in `group_vars/all.yml`.
 
 ---
 *Deep State of Mind (DSOM) For My AI Protocol | Harisfazillah Jamel (LinuxMalaysia) | 2026-10-31*

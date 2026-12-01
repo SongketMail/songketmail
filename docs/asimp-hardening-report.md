@@ -1,5 +1,5 @@
 ---
-okf_version: 0.1
+okf_version: \"0.2\"
 type: documentation
 title: "ASIMP OS Hardening and Compliance Report"
 description: "A comprehensive dual-engine security hardening report demonstrating compliance before and after running the Ansible System Integrity Management Platform (ASIMP)."

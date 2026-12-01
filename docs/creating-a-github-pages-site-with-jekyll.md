@@ -1,5 +1,5 @@
 ---
-okf_version: 0.1
+okf_version: \"0.2\"
 type: documentation
 title: "Creating a GitHub Pages Site with Jekyll"
 description: "A comprehensive guide to creating, building, and configuring a GitHub Pages static site using Jekyll in a new or existing repository."

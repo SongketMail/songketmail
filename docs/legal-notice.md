@@ -1,5 +1,5 @@
 ---
-okf_version: 0.1
+okf_version: \"0.2\"
 type: documentation
 title: "Legal Notice: Privacy & Assumptions"
 description: "Legal notice regarding privacy, design assumptions, training purposes, and liability disclaimers."

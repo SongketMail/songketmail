@@ -1,5 +1,5 @@
 ---
-okf_version: 0.1
+okf_version: \"0.2\"
 type: documentation
 title: "AI-Assisted Development: Gemini + Jules"
 description: "Collaborative workflows, AI agent profiles, semantic discovery strategies, and frontmatter validation."

@@ -1,5 +1,5 @@
 ---
-okf_version: "0.1"
+okf_version: \"0.2\"
 type: "documentation"
 title: "Persistent Volume (PV) Storage Server Setup & RKE2 Storage Architecture"
 description: "Detailed operational guide and architectural specification for setting up Kubernetes Persistent Volume (PV) storage on RKE2 fabrics, covering PVE-Ceph CSI integration, NFS storage server provisioning, and Local Path provisioners across Debian, Ubuntu, AlmaLinux, and Rocky Linux environments."

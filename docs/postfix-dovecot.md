@@ -1,5 +1,5 @@
 ---
-okf_version: 0.1
+okf_version: \"0.2\"
 type: documentation
 title: "Postfix & Dovecot Integration Patterns"
 description: "Inbound email routing, Local Mail Transport Protocol (LMTP) delivery patterns, and PostgreSQL virtual mailbox queries."

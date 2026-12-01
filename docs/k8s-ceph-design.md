@@ -1,5 +1,5 @@
 ---
-okf_version: 0.1
+okf_version: \"0.2\"
 type: documentation
 title: "Enterprise Kubernetes & Distributed Ceph Architecture Specification"
 description: "A comprehensive technical specification for SongketMail Kubernetes compute fabric (RKE2 & K3s) integrated with distributed software-defined storage (Ceph)."

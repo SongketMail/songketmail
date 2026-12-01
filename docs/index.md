@@ -1,5 +1,5 @@
 ---
-okf_version: 0.1
+okf_version: \"0.2\"
 type: documentation
 title: "SongketMail: Secure Email Server Fabric"
 description: "Welcome to SongketMail, an enterprise-grade, highly secure, and scalable email server baseline."

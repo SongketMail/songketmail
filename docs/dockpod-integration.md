@@ -1,5 +1,5 @@
 ---
-okf_version: 0.1
+okf_version: \"0.2\"
 type: research
 title: "DockPod Integration: Unprivileged Podman & Agentic Management"
 description: "A deep architectural analysis of integrating DockPod as a lightweight control plane and Model Context Protocol (MCP) server for the SongketMail email server fabric."

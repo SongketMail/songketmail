@@ -1,5 +1,5 @@
 ---
-okf_version: 0.1
+okf_version: \"0.2\"
 type: documentation
 title: "Ceph Native Deployment on Ubuntu 26.04 & AlmaLinux 9.6"
 description: "A comprehensive guide on deploying an independent 3-node Ceph storage cluster on Ubuntu 26.04 LTS and AlmaLinux 9.6, integrating it with a 4-node Proxmox VE 9 cluster, and performance tuning."

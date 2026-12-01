@@ -1,5 +1,5 @@
 ---
-okf_version: 0.1
+okf_version: \"0.2\"
 type: standard_operating_procedure
 title: "SOP: Knowledge-First Discovery & Context Preservation Protocol"
 description: "SOP detailing how AI agents and human operators leverage OKF YAML frontmatter (topics, description) in .agents/brain/ and docs/ to perform fast local discovery before terminal/remote execution."

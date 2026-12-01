@@ -1,5 +1,5 @@
 ---
-okf_version: 0.1
+okf_version: \"0.2\"
 type: documentation
 title: "Proxmox VE Enterprise Datacentre Architecture Specification"
 description: "A comprehensive technical design for a multi-tier Proxmox VE hypervisor cluster and Ceph software-defined storage integrated with SongketMail infra."

@@ -1,5 +1,5 @@
 ---
-okf_version: 0.1
+okf_version: \"0.2\"
 type: documentation
 title: "Project References and Compiled Resources"
 description: "A comprehensive compilation of all external resources, URLs, websites, Wikipedia entries, and documents used to build the SongketMail project."

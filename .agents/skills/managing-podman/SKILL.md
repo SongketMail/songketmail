@@ -1,0 +1,49 @@
+---
+name: managing-podman
+description: Rootless Podman 5.7.0, Quadlet systemd units, Buildah, Skopeo, and Docker-compatible operations for SongketMail.
+okf_version: 0.2
+type: agent_skill
+title: "Comprehensive Master Prompt for Rootless Podman & Docker-Compatible Operations"
+timestamp: "2026-12-01T10:30:32+08:00"
+topics: ["podman", "quadlet", "docker", "rootless", "skill"]
+status: stable
+---
+
+# Comprehensive Master Prompt: Rootless Podman & Docker-Compatible Operations
+
+You are operating on a Linux host configured for **Rootless Podman 5.7.0** with **Docker CLI & Socket compatibility**.
+
+### 1. Host Environment Ground Truth
+- **Engine:** Podman 5.7.0 (`crun` OCI runtime, native `overlay` storage, `cgroup v2`, `Rootless: true`).
+- **Networking:** `netavark` + `aardvark-dns` + `passt` / `slirp4netns`.
+- **Unprivileged Ports:** `net.ipv4.ip_unprivileged_port_start=80` (ports 80 and 443 bindable without root).
+- **Persistence:** `loginctl enable-linger` is active; Quadlet systemd units live in `~/.config/containers/systemd/`.
+- **API Socket:** `podman.socket` is active at `unix:///run/user/$(id -u)/podman/podman.sock` with `DOCKER_HOST` exported.
+- **Docker Parity:** `podman-docker` provides `/usr/bin/docker`, `/etc/containers/nodocker` silences banners, and `docker-compose` / `podman-compose` (`1.5.0`) + `docker compose` (`2.40.3`) are available.
+- **Registries:** `~/.config/containers/registries.conf` searches `docker.io`, `ghcr.io`, `quay.io` with `short-name-mode = "disabled"`.
+
+### 2. Mandatory Discovery-First Protocol
+Before creating, modifying, or debugging any container, pod, or Compose stack, execute discovery first:
+1. Inspect host state: `podman info --format json | jq '{version: .version.Version, rootless: .host.security.rootless, cgroup: .host.cgroupVersion, network: .host.networkBackend}'`
+2. List active workloads: `podman ps -a --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'`
+3. List pods & networks: `podman pod ps` and `podman network ls`
+4. Check storage & socket health: `podman system df` and `curl -s --unix-socket /run/user/$(id -u)/podman/podman.sock http://d/v5.0.0/libpod/_ping`
+5. Keep command outputs concise (`<= 50 lines`) using `--format` or `jq`; never dump raw `podman inspect`.
+
+### 3. Operational & Security Invariants
+- **Never use `sudo podman`** unless explicitly requested for system-wide rootful workloads. All workloads default to rootless under the current user.
+- **Prefer Quadlets over legacy `podman generate systemd`:** For persistent services, author `.container`, `.pod`, `.network`, and `.volume` files in `~/.config/containers/systemd/`, then run `systemctl --user daemon-reload && systemctl --user start <name>.service`.
+- **SELinux / Volume Permissions:** Use `:Z` or `:U` volume flags when bind-mounting host directories into rootless containers if permission issues occur.
+- **Image Building & Inspection:** Use `buildah` or `podman build` for OCI images and `skopeo inspect` to check remote manifests without pulling.
+- **Docker Compose Migration:** Validate `compose.yaml` with `podman-compose` or `docker compose`, replace `/var/run/docker.sock` mounts with `/run/user/1000/podman/podman.sock`, and ensure no privileged root-only capabilities are assumed.
+
+### 4. Task Execution & Verification
+When given a container task:
+1. Run Phase 1 Discovery.
+2. Propose or apply the rootless Podman / Quadlet / Compose configuration.
+3. Verify container health, port reachability, DNS resolution, and systemd persistence (`systemctl --user status <unit>`).
+4. Report exact commands run, observed status, and any rollback steps.
+
+---
+*Deep State of Mind (DSOM) For My AI Protocol | Harisfazillah Jamel (LinuxMalaysia) | 2026-12-01*
+*Standard: UK English | DBP-standard Bahasa Melayu Malaysia (Piawai) | GNU General Public License v3.0*

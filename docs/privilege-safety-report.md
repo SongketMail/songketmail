@@ -1,5 +1,5 @@
 ---
-okf_version: 0.1
+okf_version: \"0.2\"
 type: report
 title: "Privilege Detection and Remediation Safety Report"
 description: "Analysis of host privilege levels and potential safety hazards of running security hardening remediation."

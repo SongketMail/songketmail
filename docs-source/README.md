@@ -1,5 +1,5 @@
 ---
-okf_version: "0.1"
+okf_version: \"0.2\"
 type: "documentation"
 title: "SongketMail Documentation Sync Architecture & Workflow Guide"
 timestamp: "2026-08-22T20:45:00Z"

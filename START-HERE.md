@@ -1,5 +1,5 @@
 ---
-okf_version: "0.1"
+okf_version: \"0.2\"
 type: "guide"
 title: "SongketMail Start Here & Developer Onboarding Guide"
 timestamp: "2026-09-05T18:00:00Z"

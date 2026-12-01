@@ -1,5 +1,5 @@
 ---
-okf_version: 0.1
+okf_version: \"0.2\"
 type: agent_guidelines
 title: "SongketMail Agent & AI Workspace Reference Manual"
 description: "Operational manual, architectural specifications, and compliance rules for Google Jules and other autonomous AI agents."
