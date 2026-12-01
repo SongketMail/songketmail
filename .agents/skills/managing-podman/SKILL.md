@@ -42,6 +42,9 @@ Before creating, modifying, or debugging any container, pod, or Compose stack, e
 - **Per-Service Pods (`skm_service_pod.pod`):** Each service runs in its own `.pod` unit. Declare `PublishPort=` and `NetworkAlias=` on `[Pod]`, never on `[Container]` units inside a Pod.
 - **TLS/HTTPS-Only Ingress:** Expose only HTTPS (`443`, JMAP `8443`) and TLS mail ports (`465`, `587`, `993`); do not expose plain HTTP (`80`) or plain SMTP (`25`).
 - **Pre-Push Secret Scan:** Run `./scripts/check_secrets.sh` before pushing to `origin/main` to ensure no credentials, tokens, or private keys are tracked.
+- **Base-OS HAProxy Ingress:** When HAProxy runs on the base OS (`443`, `465`, `587`, `993`), bind `skm_service_pod.pod` (`proxy`) to `8443`, `8465`, `8587`, `8993` (`send-proxy-v2`) to avoid port conflicts.
+- **Ansible Lifecycle Playbooks:** Use `site.yml` (install), `playbooks/manage_services.yml` (start/stop/restart), and `playbooks/uninstall.yml` (clean uninstall + optional `purge_storage=true`).
+- **Detailed Git Push:** Commit and push every completed task to `origin/main` with a detailed commit message (what changed, why, and `pytest` / `check_secrets.sh` results).
 - **Docker Compose Migration:** Validate `compose.yaml` with `podman-compose` or `docker compose`, replace `/var/run/docker.sock` mounts with `/run/user/1000/podman/podman.sock`, and ensure no privileged root-only capabilities are assumed.
 
 ### 4. Task Execution & Verification
