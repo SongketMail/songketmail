@@ -1,0 +1,35 @@
+---
+# Start, Stop, or Restart all SongketMail Podman Quadlet services
+# Usage:
+#   ansible-playbook -i inventory/hosts.ini playbooks/manage_services.yml -e "service_state=stopped"
+#   ansible-playbook -i inventory/hosts.ini playbooks/manage_services.yml -e "service_state=started"
+#   ansible-playbook -i inventory/hosts.ini playbooks/manage_services.yml -e "service_state=restarted"
+
+- name: Manage SongketMail Rootless Podman Services
+  hosts: all
+  gather_facts: no
+  vars:
+    service_state: "started"
+
+  tasks:
+    - name: Manage Per-Service Pod systemd units
+      ansible.builtin.systemd_service:
+        name: "{{ cluster_prefix }}_{{ item }}-pod.service"
+        state: "{{ service_state }}"
+        scope: user
+      loop: "{{ songketmail_services }}"
+      environment:
+        XDG_RUNTIME_DIR: "/run/user/{{ songketmail_uid }}"
+        DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ songketmail_uid }}/bus"
+      when: not (is_limited_environment | default(false) | bool)
+
+    - name: Manage Container systemd units
+      ansible.builtin.systemd_service:
+        name: "{{ cluster_prefix }}_{{ item }}.service"
+        state: "{{ service_state }}"
+        scope: user
+      loop: "{{ songketmail_services }}"
+      environment:
+        XDG_RUNTIME_DIR: "/run/user/{{ songketmail_uid }}"
+        DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ songketmail_uid }}/bus"
+      when: not (is_limited_environment | default(false) | bool)
