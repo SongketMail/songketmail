@@ -9,9 +9,9 @@ timestamp: "2026-12-01T23:28:30+08:00"
 status: stable
 ---
 
-# Rootless Podman for Gitea, SemaphoreUI, and ARA (PostgreSQL `latest`)
+# Rootless Podman for Gitea, SemaphoreUI, and ARA (Pigsty PostgreSQL)
 
-All three management services (**Gitea**, **SemaphoreUI**, and **ARA**) use `docker.io/library/postgres:latest` as their database backend.
+All three management services (**Gitea**, **SemaphoreUI**, and **ARA**) use **Pigsty PostgreSQL** ([https://pigsty.io/](https://pigsty.io/)) in rootless Podman as their database backend.
 
 ## 1. Gitea + PostgreSQL `latest`
 See [GITEA-POSTGRESQL-PODMAN-SETUP.md](GITEA-POSTGRESQL-PODMAN-SETUP.md) for full rootless Podman + PostgreSQL setup.
