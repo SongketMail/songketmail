@@ -25,6 +25,18 @@ During live rootless Podman 5.7.0 testing on a Linux workstation (`skm_test` nam
 - **Root Cause**: Podman 5.7.0 Quadlet `[Network]` units do not support the `IPAM=` key; `netavark` handles IPAM automatically.
 - **Resolution**: Removed `IPAM=host-local` from `roles/podman_quadlet/templates/skm_network.network`.
 
+### Bug #3: Non-Existent `postfix:3.9.0` & `dovecot:2.3.21.1` Images
+- **Symptom**: `skm_test_postfix.service` and `skm_test_dovecot.service` failed with:
+  `reading manifest ... in docker.io/library/postfix: requested access to the resource is denied`
+- **Root Cause**: `Image=postfix:3.9.0` and `Image=dovecot:2.3.21.1` resolve to `docker.io/library/...`, which do not exist on Docker Hub.
+- **Recommendation**: Switch to valid fully-qualified registry images or build custom SongketMail OCI images with `buildah` / `podman build`.
+
+### Bug #4: `proxy.container` Missing `root_ca.crt` & Service Ordering
+- **Symptom**: `skm_test_proxy.service` failed with:
+  `Error: statfs .../smallstep/config/certs/root_ca.crt: no such file or directory`
+- **Root Cause**: `proxy.container` bind-mounts `smallstep/config/certs/root_ca.crt` directly before `smallstep` initializes its CA, and lacks `After=` ordering on `smallstep`.
+- **Recommendation**: Add `After=` ordering on `smallstep` and/or pre-provision `root_ca.crt` (or mount the parent `certs/` directory) before starting `proxy`.
+
 ## 2. Verification & Cleanup
 - Verified `skm_test_pod-pod.service` and `skm_test_db.service` (`postgres:16-alpine`) started cleanly under rootless systemd.
 - **Clean Reset Command**:
