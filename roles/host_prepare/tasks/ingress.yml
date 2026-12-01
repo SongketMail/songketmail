@@ -1,0 +1,26 @@
+---
+# Base-OS HAProxy Ingress Forwarder (forwards 443, 465, 587, 993 to rootless Podman)
+
+- name: Install HAProxy on base OS for external ingress forwarding
+  ansible.builtin.package:
+    name: haproxy
+    state: present
+  become: yes
+  when: not (is_limited_environment | default(false) | bool)
+
+- name: Deploy HAProxy configuration for SongketMail rootless pods
+  ansible.builtin.template:
+    src: haproxy.cfg.j2
+    dest: /etc/haproxy/haproxy.cfg
+    mode: '0644'
+  become: yes
+  notify: Restart haproxy
+  when: not (is_limited_environment | default(false) | bool)
+
+- name: Ensure HAProxy service is enabled and running
+  ansible.builtin.service:
+    name: haproxy
+    state: started
+    enabled: yes
+  become: yes
+  when: not (is_limited_environment | default(false) | bool)

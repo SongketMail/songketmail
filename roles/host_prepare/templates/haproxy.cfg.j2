@@ -1,0 +1,43 @@
+# HAProxy Base-OS Ingress Forwarder for Rootless SongketMail Pods
+global
+    log /dev/log local0
+    log /dev/log local1 notice
+    daemon
+    maxconn 4096
+
+defaults
+    log     global
+    mode    tcp
+    option  tcplog
+    option  dontlognull
+    timeout connect 5s
+    timeout client  60s
+    timeout server  60s
+
+frontend ft_https
+    bind *:443
+    default_backend bk_https
+
+backend bk_https
+    server skm_proxy 127.0.0.1:8443 send-proxy-v2 check
+
+frontend ft_smtps
+    bind *:465
+    default_backend bk_smtps
+
+backend bk_smtps
+    server skm_smtps 127.0.0.1:8465 send-proxy-v2 check
+
+frontend ft_submission
+    bind *:587
+    default_backend bk_submission
+
+backend bk_submission
+    server skm_submission 127.0.0.1:8587 send-proxy-v2 check
+
+frontend ft_imaps
+    bind *:993
+    default_backend bk_imaps
+
+backend bk_imaps
+    server skm_imaps 127.0.0.1:8993 send-proxy-v2 check
