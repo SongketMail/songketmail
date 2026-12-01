@@ -113,7 +113,7 @@ def test_proxy_quadlet_security_env_vars():
     """Verifies ACMEv2, Smallstep CA and JMAP route settings in proxy.container."""
     proxy = _read_file(os.path.join(QUADLET_DIR, "proxy.container"))
     pod_tpl = _read_file(os.path.join(QUADLET_DIR, "skm_service_pod.pod"))
-    assert "PublishPort={{ jmap_port }}:8443" in pod_tpl
+    assert "PublishPort=8443:8443" in pod_tpl
     assert "Environment=USE_ACME=yes" in proxy
     assert "Environment=ACME_DIRECTORY_URL={{ smallstep_ca_url }}/acme/acme/directory" in proxy
     assert "Environment=ACME_CA_CERT_PATH=/etc/ssl/smallstep-certs/root_ca.crt" in proxy

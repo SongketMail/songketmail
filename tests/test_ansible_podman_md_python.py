@@ -20,7 +20,7 @@ def get_yaml_files(root_dir="."):
     """Recursively retrieves all .yml and .yaml files in the repository."""
     yaml_files = []
     for root, dirs, files in os.walk(root_dir):
-        if '.git' in root or '.pytest_cache' in root or '__pycache__' in root:
+        if '.git' in root or '.venv' in root or '.pytest_cache' in root or '__pycache__' in root:
             continue
         for f in files:
             if f.endswith(('.yml', '.yaml')):
@@ -44,7 +44,7 @@ def get_markdown_files():
     """Retrieves all Markdown (.md) files in the repository."""
     md_files = []
     for root, dirs, files in os.walk('.'):
-        if '.git' in root or '.pytest_cache' in root or '__pycache__' in root or 'docs-source' in root:
+        if '.git' in root or '.venv' in root or '.pytest_cache' in root or '__pycache__' in root or 'docs-source' in root:
             continue
         for f in files:
             if f.endswith('.md'):
@@ -578,7 +578,7 @@ def test_sync_docs_main_success_flow(mock_sub_run, mock_copytree, mock_rmtree, m
     fake_tmp.exists.return_value = True
 
     git_item = MagicMock()
-    git_item.name = ".git"
+    git_item.name = ".git", ".venv"
     git_item.is_dir.return_value = True
 
     dir_item = MagicMock()
