@@ -5,7 +5,7 @@ After=network-online.target
 [Container]
 ContainerName={{ cluster_prefix }}-proxy
 Image=docker.io/bunkerity/bunkerweb-all-in-one:{{ bunkerweb_image_tag }}
-Network={{ podman_network_name }}
+Network={{ cluster_prefix }}_net.network
 UserNS=keep-id:uid={{ songketmail_uid }},gid={{ songketmail_gid }}
 Volume={{ storage_base_path }}/bunkerweb/data:/data:Z
 Volume={{ storage_base_path }}/smallstep/config/certs/root_ca.crt:/etc/ssl/certs/smallstep_root_ca.crt:ro,Z

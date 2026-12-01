@@ -5,7 +5,7 @@ After=network-online.target
 [Container]
 ContainerName={{ cluster_prefix }}-web
 Image=docker.io/roundcube/roundcubemail:{{ roundcube_image_tag }}
-Network={{ podman_network_name }}
+Network={{ cluster_prefix }}_net.network
 UserNS=keep-id:uid={{ songketmail_uid }},gid={{ songketmail_gid }}
 Volume={{ storage_base_path }}/roundcube/config:/var/www/html/config:Z
 Volume={{ storage_base_path }}/roundcube/db:/var/www/html/db:Z

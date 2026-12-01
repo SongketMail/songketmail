@@ -5,7 +5,7 @@ After=network-online.target
 [Container]
 ContainerName={{ cluster_prefix }}-smallstep
 Image=docker.io/smallstep/step-ca:{{ smallstep_image_tag }}
-Network={{ podman_network_name }}
+Network={{ cluster_prefix }}_net.network
 NetworkAlias=ca.songketmail.internal
 UserNS=keep-id:uid={{ songketmail_uid }},gid={{ songketmail_gid }}
 Volume={{ storage_base_path }}/smallstep/config:/home/step/config:Z
