@@ -11,7 +11,7 @@ status: stable
 
 # Rootless Podman for Gitea, SemaphoreUI, and ARA (Pigsty PostgreSQL)
 
-All three management services (**Gitea**, **SemaphoreUI**, and **ARA**) use **Pigsty PostgreSQL** ([https://pigsty.io/](https://pigsty.io/)) in rootless Podman as their database backend.
+All three management services (**Gitea**, **SemaphoreUI**, and **ARA**) use **Pigsty PostgreSQL** ([https://pigsty.io/docs/setup/docker/](https://pigsty.io/docs/setup/docker/)) in rootless Podman as their database backend.
 
 ## 1. Gitea + PostgreSQL `latest`
 See [GITEA-POSTGRESQL-PODMAN-SETUP.md](GITEA-POSTGRESQL-PODMAN-SETUP.md) for full rootless Podman + PostgreSQL setup.
