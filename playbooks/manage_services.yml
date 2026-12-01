@@ -8,6 +8,8 @@
 - name: Manage SongketMail Rootless Podman Services
   hosts: all
   gather_facts: no
+  vars_files:
+    - ../group_vars/all.yml
   vars:
     service_state: "started"
 
