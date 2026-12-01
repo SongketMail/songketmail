@@ -13,5 +13,16 @@ Environment=TZ=UTC
 Label=fabric_cluster={{ cluster_prefix }}
 Label=service_type=web
 
+LogDriver=journald
+AutoUpdate=registry
+HealthCmd=curl -sf http://localhost:80/ || exit 1
+HealthInterval=30s
+HealthRetries=3
+HealthOnFailure=restart
+
+[Service]
+Restart=on-failure
+RestartSec=5s
+
 [Install]
 WantedBy=default.target

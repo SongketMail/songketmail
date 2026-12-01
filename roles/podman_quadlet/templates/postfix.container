@@ -14,5 +14,16 @@ Exec=/usr/sbin/postfix start-fg
 Label=fabric_cluster={{ cluster_prefix }}
 Label=service_type=postfix
 
+LogDriver=journald
+AutoUpdate=registry
+HealthCmd=postfix status || exit 1
+HealthInterval=30s
+HealthRetries=3
+HealthOnFailure=restart
+
+[Service]
+Restart=on-failure
+RestartSec=5s
+
 [Install]
 WantedBy=default.target

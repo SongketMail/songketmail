@@ -17,5 +17,16 @@ Environment=RUSTFS_CONSOLE_ADDRESS=:9001
 Label=fabric_cluster={{ cluster_prefix }}
 Label=service_type=s3
 
+LogDriver=journald
+AutoUpdate=registry
+HealthCmd=curl -sf http://localhost:9000/health || exit 1
+HealthInterval=30s
+HealthRetries=3
+HealthOnFailure=restart
+
+[Service]
+Restart=on-failure
+RestartSec=5s
+
 [Install]
 WantedBy=default.target

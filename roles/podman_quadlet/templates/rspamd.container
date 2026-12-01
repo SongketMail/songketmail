@@ -13,5 +13,16 @@ Environment=TZ=UTC
 Label=fabric_cluster={{ cluster_prefix }}
 Label=service_type=rspamd
 
+LogDriver=journald
+AutoUpdate=registry
+HealthCmd=rspamadm control stat || exit 1
+HealthInterval=30s
+HealthRetries=3
+HealthOnFailure=restart
+
+[Service]
+Restart=on-failure
+RestartSec=5s
+
 [Install]
 WantedBy=default.target

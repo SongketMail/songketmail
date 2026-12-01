@@ -19,5 +19,16 @@ Environment=DOCKER_STEPCA_INIT_ACME=acme
 Label=fabric_cluster={{ cluster_prefix }}
 Label=service_type=smallstep
 
+LogDriver=journald
+AutoUpdate=registry
+HealthCmd=step ca health --ca-url https://localhost:9000 || exit 1
+HealthInterval=30s
+HealthRetries=3
+HealthOnFailure=restart
+
+[Service]
+Restart=on-failure
+RestartSec=5s
+
 [Install]
 WantedBy=default.target

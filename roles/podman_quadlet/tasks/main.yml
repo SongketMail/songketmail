@@ -19,6 +19,13 @@
     dest: "{{ songketmail_home }}/.config/containers/systemd/{{ cluster_prefix }}_pod.pod"
     mode: '0644'
 
+- name: Ensure Podman secret for PostgreSQL password exists
+  ansible.builtin.shell: |
+    printf '%s' "{{ postgres_password }}" | podman secret create --replace "{{ cluster_prefix }}_postgres_password" -
+  no_log: true
+  changed_when: true
+  when: not (is_limited_environment | default(false) | bool)
+
 - name: Deploy Container Quadlet definitions for each SongketMail service
   ansible.builtin.template:
     src: "{{ item }}.container"
