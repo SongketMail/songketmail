@@ -1,0 +1,8 @@
+[Pod]
+PodName={{ cluster_prefix }}_{{ item }}_pod
+Network={{ cluster_prefix }}_net.network
+# Namespace mapping with keep-id is mandatory at the Pod level to ensure
+# storage sovereignty and direct container-to-host UID/GID mapping
+UserNS=keep-id:uid={{ songketmail_uid }},gid={{ songketmail_gid }}
+Label=fabric_cluster={{ cluster_prefix }}
+Label=service_type={{ item }}

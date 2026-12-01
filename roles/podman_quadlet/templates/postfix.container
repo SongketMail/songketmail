@@ -5,8 +5,7 @@ After=network-online.target
 [Container]
 ContainerName={{ cluster_prefix }}-postfix
 Image=docker.io/boky/postfix:latest
-Network={{ cluster_prefix }}_net.network
-UserNS=keep-id:uid={{ songketmail_uid }},gid={{ songketmail_gid }}
+Pod={{ cluster_prefix }}_postfix.pod
 Volume={{ storage_base_path }}/postfix/config:/etc/postfix:Z
 Volume={{ storage_base_path }}/postfix/spool:/var/spool/postfix:Z
 Environment=TZ=UTC

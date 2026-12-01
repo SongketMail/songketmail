@@ -5,8 +5,7 @@ After=network-online.target
 [Container]
 ContainerName={{ cluster_prefix }}-s3
 Image=docker.io/rustfs/rustfs:{{ rustfs_image_tag }}
-Network={{ cluster_prefix }}_net.network
-UserNS=keep-id:uid={{ songketmail_uid }},gid={{ songketmail_gid }}
+Pod={{ cluster_prefix }}_s3.pod
 Volume={{ storage_base_path }}/rustfs/data:/data:Z
 Environment=TZ=UTC
 Environment=RUSTFS_ACCESS_KEY=rustfs_admin

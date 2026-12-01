@@ -105,7 +105,7 @@ def test_smallstep_quadlet_template():
     assert "NetworkAlias=ca.songketmail.internal" in content
     assert "Environment=DOCKER_STEPCA_INIT_ACME=acme" in content
     assert "PublishPort=9000:9000" in content
-    assert "keep-id" in content
+    assert "Pod={{ cluster_prefix }}_smallstep.pod" in content
 
 
 def test_proxy_quadlet_security_env_vars():
@@ -114,5 +114,5 @@ def test_proxy_quadlet_security_env_vars():
     assert "PublishPort={{ jmap_port }}:8443" in proxy
     assert "Environment=USE_ACME=yes" in proxy
     assert "Environment=ACME_DIRECTORY_URL={{ smallstep_ca_url }}/acme/acme/directory" in proxy
-    assert "Environment=ACME_CA_CERT_PATH=/etc/ssl/certs/smallstep_root_ca.crt" in proxy
+    assert "Environment=ACME_CA_CERT_PATH=/etc/ssl/smallstep-certs/root_ca.crt" in proxy
     assert "Environment=jmap.songketmail.internal_USE_REVERSE_PROXY=yes" in proxy

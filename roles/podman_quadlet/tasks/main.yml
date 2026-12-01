@@ -13,11 +13,12 @@
     dest: "{{ songketmail_home }}/.config/containers/systemd/{{ cluster_prefix }}_net.network"
     mode: '0644'
 
-- name: Deploy Cluster Pod Quadlet definition
+- name: Deploy Per-Service Pod Quadlet definitions
   ansible.builtin.template:
-    src: skm_pod.pod
-    dest: "{{ songketmail_home }}/.config/containers/systemd/{{ cluster_prefix }}_pod.pod"
+    src: skm_service_pod.pod
+    dest: "{{ songketmail_home }}/.config/containers/systemd/{{ cluster_prefix }}_{{ item }}.pod"
     mode: '0644'
+  loop: "{{ songketmail_services }}"
 
 - name: Ensure Podman secret for PostgreSQL password exists
   ansible.builtin.shell: |
@@ -40,12 +41,13 @@
         daemon_reload: yes
         scope: user
 
-    - name: Ensure Pod systemd service is enabled and running
+    - name: Ensure Per-Service Pod systemd services are enabled and running
       ansible.builtin.systemd_service:
-        name: "{{ cluster_prefix }}_pod-pod.service"
+        name: "{{ cluster_prefix }}_{{ item }}-pod.service"
         state: started
         enabled: yes
         scope: user
+      loop: "{{ songketmail_services }}"
 
     - name: Ensure Container systemd services are enabled and running
       ansible.builtin.systemd_service:

@@ -5,8 +5,7 @@ After=network-online.target
 [Container]
 ContainerName={{ cluster_prefix }}-dovecot
 Image=docker.io/dovecot/dovecot:{{ dovecot_image_tag }}
-Network={{ cluster_prefix }}_net.network
-UserNS=keep-id:uid={{ songketmail_uid }},gid={{ songketmail_gid }}
+Pod={{ cluster_prefix }}_dovecot.pod
 Volume={{ storage_base_path }}/dovecot/config:/etc/dovecot:Z
 Volume={{ storage_base_path }}/dovecot/indexes:/var/vmail/indexes:Z
 Volume={{ storage_base_path }}/dovecot/cache:/var/vmail/cache:Z

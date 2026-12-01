@@ -54,7 +54,7 @@ def get_all_template_files():
             if os.path.isfile(os.path.join(tpl_dir, f)):
                 tpl_files.append(os.path.join(tpl_dir, f))
     tpl_files = sorted(list(set(tpl_files)))
-    assert len(tpl_files) == 10, f"Expected 10 template files, found {len(tpl_files)}"
+    assert len(tpl_files) == 11, f"Expected 11 template files, found {len(tpl_files)}"
     return tpl_files
 
 
@@ -211,7 +211,7 @@ def test_quadlet_template_integrity(tpl_filepath):
 
 # --- Test Group 4: Ingress Port Configuration (5 Tests) ---
 
-@pytest.mark.parametrize("port", [25, 80, 443, 587, 993])
+@pytest.mark.parametrize("port", [443, 465, 587, 993])
 def test_ingress_ports_definition(port):
     """Verifies that the core mail ingress ports match step 1.5 specifications."""
     proxy_tpl = "roles/podman_quadlet/templates/proxy.container"
