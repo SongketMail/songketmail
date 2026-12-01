@@ -1,0 +1,46 @@
+---
+# Health Check & Auto-Recovery Playbook for SongketMail Rootless Podman Services
+# Usage:
+#   ansible-playbook -i inventory/hosts.ini playbooks/health_recover.yml --limit localhost -e "ansible_become=false is_limited_environment=false"
+
+- name: Check Health and Recover SongketMail Services
+  hosts: all
+  gather_facts: no
+  vars_files:
+    - ../group_vars/all.yml
+
+  tasks:
+    - name: Ensure all Per-Service Pods are running
+      ansible.builtin.systemd_service:
+        name: "{{ cluster_prefix }}_{{ item }}-pod.service"
+        state: started
+        scope: user
+      loop: "{{ songketmail_services }}"
+      failed_when: false
+      environment:
+        XDG_RUNTIME_DIR: "/run/user/{{ songketmail_uid }}"
+        DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ songketmail_uid }}/bus"
+      when: not (is_limited_environment | default(false) | bool)
+
+    - name: Ensure all Container services are running (recover stopped/failed)
+      ansible.builtin.systemd_service:
+        name: "{{ cluster_prefix }}_{{ item }}.service"
+        state: started
+        scope: user
+      loop: "{{ songketmail_services }}"
+      register: service_recovery
+      failed_when: false
+      environment:
+        XDG_RUNTIME_DIR: "/run/user/{{ songketmail_uid }}"
+        DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ songketmail_uid }}/bus"
+      when: not (is_limited_environment | default(false) | bool)
+
+    - name: Check Podman container health status
+      ansible.builtin.shell: |
+        podman ps -a --filter "label=fabric_cluster={{ cluster_prefix }}"
+      register: podman_health_report
+      changed_when: false
+
+    - name: Display Podman Health & Recovery Summary
+      ansible.builtin.debug:
+        var: podman_health_report.stdout_lines
