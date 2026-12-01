@@ -37,11 +37,24 @@ During live rootless Podman 5.7.0 testing on a Linux workstation (`skm_test` nam
 - **Root Cause**: `proxy.container` bind-mounts `smallstep/config/certs/root_ca.crt` directly before `smallstep` initializes its CA, and lacks `After=` ordering on `smallstep`.
 - **Recommendation**: Add `After=` ordering on `smallstep` and/or pre-provision `root_ca.crt` (or mount the parent `certs/` directory) before starting `proxy`.
 
-## 2. Verification & Cleanup
-- Verified `skm_test_pod-pod.service` and `skm_test_db.service` (`postgres:16-alpine`) started cleanly under rootless systemd.
+## 2. Full 8-Service Bring-Up Status (`skm_test`)
+
+| Service | Image | Status | Ports | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `db` | `docker.io/library/postgres:16-alpine` | **Up (starting/healthy)** | `5432/tcp` | Uses `podman secret` + `DropCapability=ALL` |
+| `s3` | `docker.io/rustfs/rustfs:1.0.0` | **Up (healthy)** | `9000-9001/tcp` | Passes `curl -sf http://localhost:9000/health` |
+| `smallstep` | `docker.io/smallstep/step-ca:0.26.1` | **Up (starting/healthy)** | `0.0.0.0:9000->9000/tcp` | CA healthcheck active |
+| `rspamd` | `docker.io/rspamd/rspamd:3.9.1` | **Up (starting/healthy)** | `11332-11334/tcp` | Passes `rspamadm control stat` |
+| `web` | `docker.io/roundcube/roundcubemail:1.6.8-apache` | **Up (starting)** | `80/tcp` | Roundcube webmail running |
+| `postfix` | `postfix:3.9.0` | **Failed (Bug #3)** | — | Image not found on Docker Hub |
+| `dovecot` | `dovecot:2.3.21.1` | **Failed (Bug #3)** | — | Image not found on Docker Hub |
+| `proxy` | `docker.io/bunkerity/bunkerweb-all-in-one:1.6.13` | **Failed (Bug #4)** | — | Missing `smallstep/config/certs/root_ca.crt` |
+
+## 3. Verification & Cleanup
+- Verified `skm_test_pod` (`Running`) and `skm_test-net` (`bridge`) under rootless Podman 5.7.0.
 - **Clean Reset Command**:
   ```bash
-  systemctl --user stop skm_test_* && rm -f ~/.config/containers/systemd/skm_test_* && systemctl --user daemon-reload && podman network rm skm_test-net && podman secret rm skm_test_postgres_password && rm -rf ~/var/srv/skm_test
+  systemctl --user stop skm_test_* && rm -f ~/.config/containers/systemd/skm_test_* && systemctl --user daemon-reload && podman network rm skm_test-net && podman secret rm skm_test_postgres_password && podman unshare rm -rf ~/var/srv/skm_test
   ```
 
 ---
