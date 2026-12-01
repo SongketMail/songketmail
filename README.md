@@ -146,6 +146,12 @@ systemctl --user status skm_fabric_emailserver
 systemctl --user status skm_fabric_pod-pod
 ```
 
+## 📚 Governance, Multi-Tenant & Ledger
+- **Multi-Tenant Podman Grouping**: [docs/podman-namespace-deployment.md](file:///docs/podman-namespace-deployment.md)
+- **Cognitive Twin & 4-Tier Topology**: [docs/AI-COGNITIVE-TWIN-PROTOCOL.md](file:///docs/AI-COGNITIVE-TWIN-PROTOCOL.md)
+- **Triple-Ledger**: [CHANGELOG.md](file:///CHANGELOG.md) | [HISTORY.md](file:///HISTORY.md)
+- **Quadlet Hardening**: Podman secrets, `DropCapability=ALL`, `HealthCmd=` healthchecks, `AutoUpdate=registry`, and `LogDriver=journald`.
+
 ---
-*Deep State of Mind (DSOM) For My AI Protocol | Harisfazillah Jamel (LinuxMalaysia) | 2026-07-04*
+*Deep State of Mind (DSOM) For My AI Protocol | Harisfazillah Jamel (LinuxMalaysia) | 2026-12-01*
 *Standard: UK English | DBP-standard Bahasa Melayu Malaysia (Piawai) | GNU General Public License v3.0*
