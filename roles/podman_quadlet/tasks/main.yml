@@ -23,6 +23,10 @@
 - name: Ensure Podman secret for PostgreSQL password exists
   ansible.builtin.shell: |
     printf '%s' "{{ postgres_password }}" | podman secret create --replace "{{ cluster_prefix }}_postgres_password" -
+  become: yes
+  become_user: "{{ songketmail_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ songketmail_uid }}"
   no_log: true
   changed_when: true
   when: not (is_limited_environment | default(false) | bool)

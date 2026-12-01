@@ -77,9 +77,9 @@
           ansible.builtin.debug:
             msg: "Simulating creation and permission allocation (0700) of 13 subdirectories under /var/srv/songketmail"
 
-        - name: Simulate Decoupled 7-Service Mesh Ingress check
+        - name: Simulate Decoupled 8-Service Per-Pod Mesh Ingress check
           ansible.builtin.debug:
-            msg: "Simulating BunkerWeb, Postfix, Dovecot, PostgreSQL, MinIO, Roundcube, and Rspamd unprivileged startup verification"
+            msg: "Simulating BunkerWeb, Postfix, Dovecot, PostgreSQL, RustFS, Roundcube, Rspamd, and Smallstep CA per-service Pod startup verification"
 
     - name: Interact with Jules CLI and GitHub PR Comments
       block:
