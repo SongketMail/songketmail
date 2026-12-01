@@ -35,6 +35,10 @@ Before creating, modifying, or debugging any container, pod, or Compose stack, e
 - **Prefer Quadlets over legacy `podman generate systemd`:** For persistent services, author `.container`, `.pod`, `.network`, and `.volume` files in `~/.config/containers/systemd/`, then run `systemctl --user daemon-reload && systemctl --user start <name>.service`.
 - **SELinux / Volume Permissions:** Use `:Z` or `:U` volume flags when bind-mounting host directories into rootless containers if permission issues occur.
 - **Image Building & Inspection:** Use `buildah` or `podman build` for OCI images and `skopeo inspect` to check remote manifests without pulling.
+- **Quadlet Network References:** Always reference the `.network` Quadlet unit filename (e.g., `Network={{ cluster_prefix }}_net.network`) in `.pod` and `.container` files so `quadlet-generator` wires `Requires=`/`After=` dependencies. Do **not** set `IPAM=host-local` in `[Network]` (unsupported in Podman 5.7.0).
+- **Verify Images Before Deployment:** Run `skopeo inspect docker://<registry>/<image>:<tag>` before adding or updating `Image=` in Quadlets.
+- **Rootless Subuid Cleanup:** Use `podman unshare rm -rf <dir>` when removing host bind-mount directories containing subuid-owned files (e.g., `rustfs`).
+- **Unprivileged Ports:** `net.ipv4.ip_unprivileged_port_start=80` allows 80/443, but SMTP port `25` requires `25` (or a high port such as `2525:25` in workstation testing).
 - **Docker Compose Migration:** Validate `compose.yaml` with `podman-compose` or `docker compose`, replace `/var/run/docker.sock` mounts with `/run/user/1000/podman/podman.sock`, and ensure no privileged root-only capabilities are assumed.
 
 ### 4. Task Execution & Verification
