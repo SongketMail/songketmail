@@ -9,11 +9,10 @@ Network={{ cluster_prefix }}_net.network
 UserNS=keep-id:uid={{ songketmail_uid }},gid={{ songketmail_gid }}
 Volume={{ storage_base_path }}/bunkerweb/data:/data:Z
 Volume={{ storage_base_path }}/smallstep/config/certs:/etc/ssl/smallstep-certs:ro,Z
-PublishPort=80:8080
 PublishPort=443:8443
 PublishPort=443:8443/udp
 PublishPort={{ jmap_port }}:8443
-PublishPort=25:25
+PublishPort=465:465
 PublishPort=587:587
 PublishPort=993:993
 Environment=TZ=UTC
