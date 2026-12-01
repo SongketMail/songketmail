@@ -1,26 +1,30 @@
 ---
 okf_version: "0.2"
 type: "documentation"
-title: "Rootless Podman Quadlets for Gitea, SemaphoreUI, and ARA"
-description: "How-to guide for deploying Gitea, SemaphoreUI, and ARA Ansible Records alongside SongketMail using rootless Podman."
-topics: ["podman", "gitea", "semaphoreui", "ara", "ansible"]
+title: "Rootless Podman Quadlets for Gitea, SemaphoreUI, and ARA (PostgreSQL Latest)"
+description: "How-to guide for deploying Gitea, SemaphoreUI, and ARA Ansible Records backed by PostgreSQL latest using rootless Podman."
+topics: ["podman", "gitea", "semaphoreui", "ara", "postgresql"]
 resource: "file:///docs/how-to/PODMAN-GITEA-SEMAPHORE-ARA.md"
-timestamp: "2026-12-01T23:22:00+08:00"
+timestamp: "2026-12-01T23:28:30+08:00"
 status: stable
 ---
 
-# Rootless Podman Quadlets for Gitea, SemaphoreUI, and ARA
+# Rootless Podman for Gitea, SemaphoreUI, and ARA (PostgreSQL `latest`)
 
-This guide summarises how to run **Gitea** (GitOps), **SemaphoreUI** (Ansible Web UI), and **ARA** (Ansible Run Analysis) as rootless Podman services alongside SongketMail.
+All three management services (**Gitea**, **SemaphoreUI**, and **ARA**) use `docker.io/library/postgres:latest` as their database backend.
 
-## 1. Gitea + PostgreSQL
+## 1. Gitea + PostgreSQL `latest`
 See [GITEA-POSTGRESQL-PODMAN-SETUP.md](GITEA-POSTGRESQL-PODMAN-SETUP.md) for full rootless Podman + PostgreSQL setup.
 
-## 2. SemaphoreUI (Ansible Automation UI)
-Run SemaphoreUI in rootless Podman on port `3000`:
+## 2. SemaphoreUI (Ansible Automation UI + PostgreSQL `latest`)
 ```bash
-podman run -d --name skm-semaphore -p 3000:3000 \
-  -e SEMAPHORE_DB_DIALECT=bolt \
+podman run -d --name skm-semaphore -p 127.0.0.1:3000:3000 \
+  -e SEMAPHORE_DB_DIALECT=postgres \
+  -e SEMAPHORE_DB_HOST=127.0.0.1 \
+  -e SEMAPHORE_DB_PORT=5432 \
+  -e SEMAPHORE_DB_USER=semaphore \
+  -e SEMAPHORE_DB_PASS=changeme \
+  -e SEMAPHORE_DB_NAME=semaphore \
   -e SEMAPHORE_ADMIN=admin \
   -e SEMAPHORE_ADMIN_PASSWORD=changeme \
   -e SEMAPHORE_ADMIN_NAME=Admin \
@@ -28,10 +32,15 @@ podman run -d --name skm-semaphore -p 3000:3000 \
   docker.io/semaphoreui/semaphore:latest
 ```
 
-## 3. ARA (Ansible Records)
-Run ARA API server in rootless Podman on port `8000` and point `ansible.cfg` callback plugins to it:
+## 3. ARA (Ansible Records + PostgreSQL `latest`)
 ```bash
-podman run -d --name skm-ara -p 8000:8000 \
+podman run -d --name skm-ara -p 127.0.0.1:8000:8000 \
+  -e ARA_DATABASE_ENGINE=django.db.backends.postgresql \
+  -e ARA_DATABASE_NAME=ara \
+  -e ARA_DATABASE_USER=ara \
+  -e ARA_DATABASE_PASSWORD=changeme \
+  -e ARA_DATABASE_HOST=127.0.0.1 \
+  -e ARA_DATABASE_PORT=5432 \
   docker.io/recordsansible/ara-api:latest
 ```
 
