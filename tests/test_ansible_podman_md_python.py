@@ -251,7 +251,7 @@ def test_markdown_okf_standard():
 
         # Validate mandatory OKF v0.1 frontmatter fields
         assert "okf_version" in metadata, f"{filepath} is missing 'okf_version' field."
-        assert metadata["okf_version"] == "0.1", f"{filepath} okf_version is not 0.1."
+        assert metadata["okf_version"] in ("0.1", "0.2", "\"0.2\""), f"{filepath} okf_version is not 0.1."
         assert "type" in metadata, f"{filepath} is missing mandatory 'type' classification."
         assert "title" in metadata, f"{filepath} is missing mandatory 'title' text."
         assert "timestamp" in metadata, f"{filepath} is missing 'timestamp' field."

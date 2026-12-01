@@ -1,5 +1,5 @@
 ---
-okf_version: \"0.2\"
+okf_version: "0.2"
 type: documentation
 title: "S3-Compatible Object Storage Options"
 description: "Comparing RustFS, MinIO, SeaweedFS, Garage, and Ceph, explaining the transition to RustFS, and integrating Dovecot MDA with S3 object storage."

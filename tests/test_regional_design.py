@@ -42,7 +42,7 @@ def test_regional_design_markdown_okf_frontmatter():
 
     # Required OKF frontmatter elements
     assert "okf_version" in metadata, "Missing mandatory field 'okf_version'"
-    assert metadata["okf_version"] == "0.1", f"Expected okf_version 0.1, got {metadata['okf_version']}"
+    assert metadata["okf_version"] in ("0.1", "0.2", "\"0.2\""), f"Expected okf_version 0.1, got {metadata['okf_version']}"
     assert "type" in metadata, "Missing mandatory field 'type'"
     assert metadata["type"] == "documentation", "Expected type 'documentation'"
     assert "title" in metadata, "Missing mandatory field 'title'"

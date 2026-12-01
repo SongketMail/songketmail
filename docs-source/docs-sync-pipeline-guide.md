@@ -1,5 +1,5 @@
 ---
-okf_version: \"0.2\"
+okf_version: "0.2"
 type: "documentation"
 title: "Documentation Sync Pipeline & GitHub Actions Setup Guide"
 description: "Comprehensive guide to configuring, troubleshooting, and maintaining the automated Mintlify documentation synchronization pipeline for SongketMail."

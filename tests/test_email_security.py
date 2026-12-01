@@ -40,7 +40,7 @@ def test_email_security_okf_frontmatter():
     parts = content.split("---")
     assert len(parts) >= 3
     frontmatter = parts[1]
-    assert "okf_version: 0.1" in frontmatter
+    assert 'okf_version: "0.2"' in frontmatter
     assert "type: documentation" in frontmatter
     assert "Email Security" in frontmatter
     assert "dane" in frontmatter

@@ -1,5 +1,5 @@
 ---
-okf_version: \"0.2\"
+okf_version: "0.2"
 type: "documentation"
 title: "FreeBSD Options & Bhyve Hypervisor Architecture"
 description: "Comprehensive guide to FreeBSD deployment options, FreeBSD Jails, ZFS storage fabric, and Bhyve type-2 hypervisor virtualization."

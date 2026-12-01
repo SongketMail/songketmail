@@ -1,5 +1,5 @@
 ---
-okf_version: \"0.2\"
+okf_version: "0.2"
 type: research
 title: "NFS v4.2 and Ceph RBD Performance Tuning Guide"
 description: "A comprehensive performance tuning guide for NFS v4.2 server/client stacks and Ceph RBD burst IOPS benchmarking using fio against NVMe pools on Proxmox VE nodes."

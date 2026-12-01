@@ -1,5 +1,5 @@
 ---
-okf_version: \"0.2\"
+okf_version: "0.2"
 type: research
 title: "Proxmox and Ceph Hyper-Converged Cluster Integration"
 description: "A deep dive research guide on deploying a hyper-converged Proxmox VE + Ceph cluster, extending storage pools natively to Ubuntu 26.04 server LTS, and tuning performance."

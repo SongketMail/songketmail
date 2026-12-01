@@ -1,5 +1,5 @@
 ---
-okf_version: \"0.2\"
+okf_version: "0.2"
 type: documentation
 title: "SongketMail Documentation Summary"
 description: "Chronological index and navigation structure of the SongketMail documentation book."

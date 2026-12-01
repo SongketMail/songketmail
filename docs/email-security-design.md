@@ -1,5 +1,5 @@
 ---
-okf_version: \"0.2\"
+okf_version: "0.2"
 type: documentation
 title: "Part 25: Email Security from the Wire to the Mailbox, JMAP Protocol & ACME Management"
 description: "Architecture specification covering end-to-end transport security (DANE, MTA-STS, TLSRPT), Smallstep ACMEv2 certificate automation, OpenPGP/S/MIME mailbox encryption at rest, JMAP web API integration, Rust memory-safety, and security-focused Ansible playbooks."

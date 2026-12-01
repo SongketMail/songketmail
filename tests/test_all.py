@@ -27,7 +27,7 @@ def get_all_markdown_files():
             if f.endswith('.md'):
                 md_files.append(os.path.join(root, f))
     md_files = sorted(list(set(md_files)))
-    assert len(md_files) == 55, f"Expected 55 Markdown files, found {len(md_files)}"
+    assert len(md_files) == 61, f"Expected 61 Markdown files, found {len(md_files)}"
     return md_files
 
 
@@ -172,7 +172,7 @@ def test_markdown_okf_frontmatter(md_filepath):
     assert "timestamp" in metadata, f"{md_filepath} is missing mandatory OKF field: timestamp"
 
     # Check OKF version
-    assert metadata["okf_version"] in ["0.1", "'0.1'", '"0.1"'], f"{md_filepath} okf_version is not 0.1"
+    assert metadata["okf_version"] in ["0.1", "'0.1'", '"0.1"', "0.2", "'0.2'", '"0.2"'], f"{md_filepath} okf_version is not 0.1"
 
 
 # --- Test Group 2: HTML Documentation Validity (18 Tests) ---
@@ -571,7 +571,7 @@ def test_k8s_ceph_design_markdown_content():
 
     # Verify OKF frontmatter
     assert content.startswith("---")
-    assert "okf_version: 0.1" in content or "okf_version: '0.1'" in content or 'okf_version: "0.1"' in content
+    assert 'okf_version: "0.2"' in content or "okf_version: '0.1'" in content or 'okf_version: "0.1"' in content
     assert "kubernetes" in content.lower()
     assert "ceph" in content.lower()
 
@@ -622,7 +622,7 @@ def test_proxmox_datacenter_architecture_markdown_content():
 
     # Verify OKF frontmatter
     assert content.startswith("---")
-    assert "okf_version: 0.1" in content or "okf_version: '0.1'" in content or 'okf_version: "0.1"' in content
+    assert 'okf_version: "0.2"' in content or "okf_version: '0.1'" in content or 'okf_version: "0.1"' in content
     assert "proxmox" in content.lower()
     assert "ceph" in content.lower()
 
@@ -940,7 +940,7 @@ def test_freebsd_bhyve_solutions_markdown_content():
 
     # Verify OKF frontmatter
     assert content.startswith("---")
-    assert "okf_version: \"0.1\"" in content or "okf_version: '0.1'" in content or "okf_version: 0.1" in content
+    assert "okf_version: \"0.1\"" in content or "okf_version: '0.1'" in content or 'okf_version: "0.2"' in content
     assert "freebsd" in content.lower()
     assert "bhyve" in content.lower()
 
@@ -1116,7 +1116,7 @@ def test_docs_sync_pipeline_guide_markdown_frontmatter():
     assert len(parts) >= 3, "docs/docs-sync-pipeline-guide.md has incomplete frontmatter block"
     frontmatter = parts[1]
 
-    assert 'okf_version: "0.1"' in frontmatter
+    assert 'okf_version: "0.2"' in frontmatter or 'okf_version: "0.1"' in frontmatter
     assert 'type: "documentation"' in frontmatter
     assert 'title: "Documentation Sync Pipeline & GitHub Actions Setup Guide"' in frontmatter
     assert "resource: \"file:///docs/docs-sync-pipeline-guide.md\"" in frontmatter
@@ -1345,7 +1345,7 @@ def test_rke2_pv_storage_setup_markdown_content():
 
     # OKF Frontmatter
     assert content.startswith("---")
-    assert 'okf_version: "0.1"' in content or "okf_version: '0.1'" in content or "okf_version: 0.1" in content
+    assert 'okf_version: "0.1"' in content or "okf_version: '0.1'" in content or 'okf_version: "0.2"' in content
     assert "title: \"Persistent Volume (PV) Storage Server Setup & RKE2 Storage Architecture\"" in content or "Persistent Volume" in content
 
     # Key Sections

@@ -1,5 +1,5 @@
 ---
-okf_version: \"0.2\"
+okf_version: "0.2"
 type: documentation
 title: "SongketMail Architectural Blueprint"
 description: "Cohesive architectural overview, network flows, containerized service fabric matrix, and database schemas."

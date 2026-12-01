@@ -1,5 +1,5 @@
 ---
-okf_version: \"0.2\"
+okf_version: "0.2"
 type: documentation
 title: "Open-Source Webmail Clients Comparison"
 description: "Evaluating containerized webmail clients (Roundcube, SnappyMail, RainLoop, Nextcloud) for persistence, security, and performance."

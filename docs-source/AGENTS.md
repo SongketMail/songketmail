@@ -1,5 +1,5 @@
 ---
-okf_version: \"0.2\"
+okf_version: "0.2"
 type: "instructions"
 title: "SongketMail Documentation Source AGENTS Instructions"
 timestamp: "2026-08-22T20:45:00Z"

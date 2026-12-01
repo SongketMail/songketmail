@@ -1,5 +1,5 @@
 ---
-okf_version: \"0.2\"
+okf_version: "0.2"
 type: documentation
 title: "Comprehensive Guide: Setting up GitHub Pages for SongketMail"
 description: "Step-by-step instructions on activating, configuring, and automating deployments to GitHub Pages."

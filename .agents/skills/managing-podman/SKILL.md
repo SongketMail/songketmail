@@ -42,7 +42,8 @@ When given a container task:
 1. Run Phase 1 Discovery.
 2. Propose or apply the rootless Podman / Quadlet / Compose configuration.
 3. Verify container health, port reachability, DNS resolution, and systemd persistence (`systemctl --user status <unit>`).
-4. Report exact commands run, observed status, and any rollback steps.
+4. Run the project test suite with `.venv/bin/pytest -q` (install via `uv venv && uv pip install pytest pyyaml` if `.venv` is absent).
+5. Report exact commands run, observed status, and any rollback steps.
 
 ---
 *Deep State of Mind (DSOM) For My AI Protocol | Harisfazillah Jamel (LinuxMalaysia) | 2026-12-01*

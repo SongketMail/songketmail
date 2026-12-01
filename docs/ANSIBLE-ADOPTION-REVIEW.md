@@ -1,5 +1,5 @@
 ---
-okf_version: \"0.2\"
+okf_version: "0.2"
 type: documentation
 title: "Ansible Configuration Review and Adoption Assessment"
 description: "Review and adoption assessment of the DSOM Ansible Configuration Guide (v3.6.2) for the SongketMail email server fabric."

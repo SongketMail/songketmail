@@ -1,5 +1,5 @@
 ---
-okf_version: \"0.2\"
+okf_version: "0.2"
 type: report
 title: "Mail Web Application Ingress Verification Report"
 description: "Programmatic audit and validation of core email services and BunkerWeb reverse-proxy bindings."

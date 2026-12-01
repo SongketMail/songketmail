@@ -1,5 +1,5 @@
 ---
-okf_version: \"0.2\"
+okf_version: "0.2"
 type: documentation
 title: "SongketMail Documentation Book"
 description: "Enterprise-grade, highly secure, and horizontally scalable email server baseline documentation."

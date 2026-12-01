@@ -1,5 +1,5 @@
 ---
-okf_version: \"0.2\"
+okf_version: "0.2"
 type: "instructions"
 title: "Claude Agent Instruction & Sovereign Gateway"
 timestamp: "2026-09-05T18:00:00Z"

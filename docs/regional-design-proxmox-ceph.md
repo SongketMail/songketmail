@@ -1,5 +1,5 @@
 ---
-okf_version: \"0.2\"
+okf_version: "0.2"
 type: documentation
 title: "Geolocated Regional Data Center Design"
 description: "A comprehensive technical design for a geodistributed multi-region Proxmox and Ceph infrastructure targeting high availability and regional redundancy."

@@ -1,5 +1,5 @@
 ---
-okf_version: \"0.2\"
+okf_version: "0.2"
 type: documentation
 title: "BunkerWeb Proxy and Mail Protocol Handling"
 description: "Terminating SSL/TLS certificates and reverse proxying HTTP webmail and TCP mail protocols with client IP preservation using BunkerWeb."

@@ -1,5 +1,5 @@
 ---
-okf_version: \"0.2\"
+okf_version: "0.2"
 type: documentation
 title: "SongketMail — Podman Email Server Deployment Fabric"
 description: "An enterprise-grade, highly secure, and horizontally scalable email server baseline orchestrated using Ansible and Podman 5+."

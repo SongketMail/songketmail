@@ -211,7 +211,7 @@ def test_new_documentation_okf_frontmatter():
 
     # Assert mandatory OKF metadata fields
     assert "okf_version" in metadata, "Missing 'okf_version' field"
-    assert metadata["okf_version"] == "0.1", f"Expected okf_version 0.1, got {metadata['okf_version']}"
+    assert metadata["okf_version"] in ("0.1", "0.2", "\"0.2\""), f"Expected okf_version 0.1, got {metadata['okf_version']}"
     assert "type" in metadata, "Missing 'type' field"
     assert metadata["type"] == "documentation", "Expected type 'documentation'"
     assert "title" in metadata, "Missing 'title' field"

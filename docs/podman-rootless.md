@@ -1,5 +1,5 @@
 ---
-okf_version: \"0.2\"
+okf_version: "0.2"
 type: documentation
 title: "Rootless Podman 5+ & Quadlet Orchestration"
 description: "Advanced rootless capabilities using systemd Quadlets, keep-id namespace mapping, and enabling systemd lingering."

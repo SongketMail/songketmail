@@ -1,5 +1,5 @@
 ---
-okf_version: \"0.2\"
+okf_version: "0.2"
 type: documentation
 title: "WSL Ubuntu 26.04 Development & Jules CLI Feedback Integration"
 description: "Detailed system guidelines and architecture for running development-only testing in Windows WSL with Linux Ubuntu 26.04 and automated feedback loops to Jules and GitHub PRs."

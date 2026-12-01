@@ -1,5 +1,5 @@
 ---
-okf_version: \"0.2\"
+okf_version: "0.2"
 type: documentation
 title: "Automation Framework and FQCN Compliance Standards"
 description: "Enforcing Fully Qualified Collection Names (FQCN), privilege escalation philosophies, and Quadlet file deployment tasks."

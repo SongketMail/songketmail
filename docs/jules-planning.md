@@ -1,5 +1,5 @@
 ---
-okf_version: \"0.2\"
+okf_version: "0.2"
 type: planning
 title: "Google Jules Operational Plan: End-to-End SongketMail & DockPod Deployment"
 description: "A highly-structured, multi-phase operational roadmap to bootstrap a minimal Linux server, deploy the full SongketMail email fabric via Ansible, and integrate DockPod for unprivileged management."
