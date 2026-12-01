@@ -44,6 +44,14 @@ podman run -d --name skm-ara -p 127.0.0.1:8000:8000 \
   docker.io/recordsansible/ara-api:latest
 ```
 
+## 4. HTTPS via Smallstep Private CA
+All management UIs and APIs must be served over **HTTPS** using certificates issued by SongketMail's **Smallstep Private CA** (`https://ca.songketmail.internal:9000/acme/acme/directory`):
+
+- `https://git.songketmail.internal` → `127.0.0.1:3001` (Gitea)
+- `https://semaphore.songketmail.internal` → `127.0.0.1:3000` (SemaphoreUI)
+- `https://ara.songketmail.internal` → `127.0.0.1:8000` (ARA)
+- `https://pigsty.songketmail.internal` → `127.0.0.1:8088` (Pigsty UI)
+
 ---
 *Deep State of Mind (DSOM) For My AI Protocol | Harisfazillah Jamel (LinuxMalaysia) | 2026-12-01*
 *Standard: UK English | DBP-standard Bahasa Melayu Malaysia (Piawai) | GNU General Public License v3.0*
