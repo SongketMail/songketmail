@@ -8,12 +8,6 @@ Image=docker.io/bunkerity/bunkerweb-all-in-one:{{ bunkerweb_image_tag }}
 Pod={{ cluster_prefix }}_proxy.pod
 Volume={{ storage_base_path }}/bunkerweb/data:/data:Z
 Volume={{ storage_base_path }}/smallstep/config/certs:/etc/ssl/smallstep-certs:ro,Z
-PublishPort=443:8443
-PublishPort=443:8443/udp
-PublishPort={{ jmap_port }}:8443
-PublishPort=465:465
-PublishPort=587:587
-PublishPort=993:993
 Environment=TZ=UTC
 Environment=MULTISITE=yes
 Environment=SERVER_NAME=mail.songketmail.internal jmap.songketmail.internal smtp.songketmail.internal imap.songketmail.internal

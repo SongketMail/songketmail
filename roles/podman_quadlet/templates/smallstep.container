@@ -6,10 +6,8 @@ After=network-online.target
 ContainerName={{ cluster_prefix }}-smallstep
 Image=docker.io/smallstep/step-ca:{{ smallstep_image_tag }}
 Pod={{ cluster_prefix }}_smallstep.pod
-NetworkAlias=ca.songketmail.internal
 Volume={{ storage_base_path }}/smallstep/config:/home/step/config:Z
 Volume={{ storage_base_path }}/smallstep/data:/home/step/db:Z
-PublishPort=9000:9000
 Environment=TZ=UTC
 Environment=DOCKER_STEPCA_INIT_NAME=SongketMail Private CA
 Environment=DOCKER_STEPCA_INIT_DNS_NAMES=localhost,ca.songketmail.internal
