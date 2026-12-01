@@ -25,17 +25,23 @@ During live rootless Podman 5.7.0 testing on a Linux workstation (`skm_test` nam
 - **Root Cause**: Podman 5.7.0 Quadlet `[Network]` units do not support the `IPAM=` key; `netavark` handles IPAM automatically.
 - **Resolution**: Removed `IPAM=host-local` from `roles/podman_quadlet/templates/skm_network.network`.
 
-### Bug #3: Non-Existent `postfix:3.9.0` & `dovecot:2.3.21.1` Images
+### Bug #3: Non-Existent `postfix:3.9.0` & `dovecot:2.3.21.1` Images (Resolved)
 - **Symptom**: `skm_test_postfix.service` and `skm_test_dovecot.service` failed with:
   `reading manifest ... in docker.io/library/postfix: requested access to the resource is denied`
-- **Root Cause**: `Image=postfix:3.9.0` and `Image=dovecot:2.3.21.1` resolve to `docker.io/library/...`, which do not exist on Docker Hub.
-- **Recommendation**: Switch to valid fully-qualified registry images or build custom SongketMail OCI images with `buildah` / `podman build`.
+- **Root Cause**: `Image=docker.io/library/postfix:...` and `Image=docker.io/library/dovecot:...` do not exist on Docker Hub.
+- **Resolution**: Switched to `docker.io/boky/postfix:latest` and `docker.io/dovecot/dovecot:{{ dovecot_image_tag }}` (verified via `skopeo inspect`).
 
-### Bug #4: `proxy.container` Missing `root_ca.crt` & Service Ordering
+### Bug #4: `proxy.container` Missing `root_ca.crt` & Service Ordering (Resolved)
 - **Symptom**: `skm_test_proxy.service` failed with:
   `Error: statfs .../smallstep/config/certs/root_ca.crt: no such file or directory`
-- **Root Cause**: `proxy.container` bind-mounts `smallstep/config/certs/root_ca.crt` directly before `smallstep` initializes its CA, and lacks `After=` ordering on `smallstep`.
-- **Recommendation**: Add `After=` ordering on `smallstep` and/or pre-provision `root_ca.crt` (or mount the parent `certs/` directory) before starting `proxy`.
+- **Root Cause**: `proxy.container` bind-mounted `smallstep/config/certs/root_ca.crt` directly before `smallstep` initialized its CA, and lacked `After=` ordering on `smallstep`.
+- **Resolution**: Changed mount to `smallstep/config/certs:/etc/ssl/smallstep-certs:ro,Z` and added `After=network-online.target {{ cluster_prefix }}_smallstep.service`.
+
+### Bug #5: Rootless Port 25 (`SMTP`) Blocked by `ip_unprivileged_port_start=80`
+- **Symptom**: `skm_test_proxy.service` failed with:
+  `rootlessport cannot expose privileged port 25, you can add 'net.ipv4.ip_unprivileged_port_start=25' to /etc/sysctl.conf (currently 80)`
+- **Root Cause**: `net.ipv4.ip_unprivileged_port_start=80` allows ports 80/443 without root, but blocks SMTP port 25.
+- **Recommendation**: Set `net.ipv4.ip_unprivileged_port_start=25` in `roles/host_prepare/` for production, or parameterize `smtp_publish_port` (e.g., `2525:25`) for unprivileged/workstation testing.
 
 ## 2. Full 8-Service Bring-Up Status (`skm_test`)
 

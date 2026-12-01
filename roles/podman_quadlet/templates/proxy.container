@@ -1,6 +1,6 @@
 [Unit]
 Description=SongketMail Ingress and Mail Proxy Container (BunkerWeb All-In-One WAF and Reverse Proxy)
-After=network-online.target
+After=network-online.target {{ cluster_prefix }}_smallstep.service
 
 [Container]
 ContainerName={{ cluster_prefix }}-proxy
@@ -8,7 +8,7 @@ Image=docker.io/bunkerity/bunkerweb-all-in-one:{{ bunkerweb_image_tag }}
 Network={{ cluster_prefix }}_net.network
 UserNS=keep-id:uid={{ songketmail_uid }},gid={{ songketmail_gid }}
 Volume={{ storage_base_path }}/bunkerweb/data:/data:Z
-Volume={{ storage_base_path }}/smallstep/config/certs/root_ca.crt:/etc/ssl/certs/smallstep_root_ca.crt:ro,Z
+Volume={{ storage_base_path }}/smallstep/config/certs:/etc/ssl/smallstep-certs:ro,Z
 PublishPort=80:8080
 PublishPort=443:8443
 PublishPort=443:8443/udp
@@ -47,10 +47,10 @@ Environment=imap.songketmail.internal_CUSTOM_CONF_SERVER_STREAM_proxy-protocol=p
 # ACMEv2 & Smallstep Private CA Settings
 Environment=USE_ACME=yes
 Environment=ACME_DIRECTORY_URL={{ smallstep_ca_url }}/acme/acme/directory
-Environment=ACME_CA_CERT_PATH=/etc/ssl/certs/smallstep_root_ca.crt
+Environment=ACME_CA_CERT_PATH=/etc/ssl/smallstep-certs/root_ca.crt
 Environment=ACME_SSL_VERIFY=yes
 Environment=mail.songketmail.internal_ACME_DIRECTORY_URL={{ smallstep_ca_url }}/acme/acme/directory
-Environment=mail.songketmail.internal_ACME_CA_CERT_PATH=/etc/ssl/certs/smallstep_root_ca.crt
+Environment=mail.songketmail.internal_ACME_CA_CERT_PATH=/etc/ssl/smallstep-certs/root_ca.crt
 # SSL/TLS Settings
 Environment=GENERATE_SELF_SIGNED_SSL=yes
 Label=fabric_cluster={{ cluster_prefix }}
