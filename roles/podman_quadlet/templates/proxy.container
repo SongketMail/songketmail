@@ -36,8 +36,7 @@ Environment=smtp.songketmail.internal_REVERSE_PROXY_HOST={{ cluster_prefix }}-po
 # IMAP / IMAPS Streams (Unprivileged ports 8143 & 8993 -> Dovecot 993)
 Environment=imap.songketmail.internal_SERVER_TYPE=stream
 Environment=imap.songketmail.internal_USE_REVERSE_PROXY=yes
-Environment=imap.songketmail.internal_LISTEN_STREAM_PORT=8143
-Environment=imap.songketmail.internal_LISTEN_STREAM_PORT_SSL=8993
+Environment=imap.songketmail.internal_LISTEN_STREAM_PORT=8993
 Environment=imap.songketmail.internal_REVERSE_PROXY_HOST={{ cluster_prefix }}-dovecot:993
 # ACMEv2 & Smallstep Private CA Settings (No self-signed fallback)
 Environment=USE_ACME=yes
