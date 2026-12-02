@@ -130,7 +130,7 @@ Run the baseline orchestration play to prepare, harden, and deploy services:
 ansible-playbook -i inventory/hosts.ini site.yml
 ```
 
-*Note: Host-level tasks use `become: yes` to perform system-level kernel changes, while Quadlet container deployment switches privileges specifically to execute as the unprivileged user `songketmail`.*
+*Note: Host-level tasks use `become: yes` to perform system-level kernel changes, while Quadlet container deployment switches privileges specifically to execute as the unprivileged user `songketmail`. If you run Ansible from a root-owned `.venv` that `songketmail` cannot read, pass `-e ansible_python_interpreter=/usr/bin/python3`.*
 
 ---
 

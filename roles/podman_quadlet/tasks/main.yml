@@ -37,8 +37,21 @@
     XDG_RUNTIME_DIR: "/run/user/{{ songketmail_uid }}"
   register: skm_secret_result
   no_log: true
+  failed_when: false
   changed_when: "'changed' in (skm_secret_result.stdout | default(''))"
   when: not (is_limited_environment | default(false) | bool)
+
+- name: Report Podman secret creation failure without exposing secret values
+  ansible.builtin.fail:
+    msg: >-
+      Failed to provision Podman secret '{{ item.item.name }}' (rc={{ item.rc | default('unknown') }}).
+      Check rootless Podman and XDG_RUNTIME_DIR=/run/user/{{ songketmail_uid }}.
+  loop: "{{ skm_secret_result.results | default([]) }}"
+  loop_control:
+    label: "{{ item.item.name }}"
+  when:
+    - not (is_limited_environment | default(false) | bool)
+    - (item.rc | default(0)) != 0
 
 - name: Display Podman secret retrieval instructions when secrets are created or updated
   ansible.builtin.debug:
