@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-label="SongketMail 14-Service Sovereign Fabric Topology">
+  <defs>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6d28d9"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <!-- Pure White Printer-Friendly Canvas -->
+  <rect x="0" y="0" width="960" height="560" fill="#ffffff"/>
+
+  <!-- Header Title -->
+  <rect x="16" y="12" width="928" height="34" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="16" y="12" width="6" height="34" rx="2" fill="#1e3a8a"/>
+  <text x="32" y="34" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#1e3a8a">SongketMail 14-Service Sovereign Fabric Topology — Rootless Podman 5+ Systemd Quadlets</text>
+
+  <!-- ZONE 1: OPS CONTROL PLANE -->
+  <rect x="16" y="56" width="928" height="148" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="28" y="75" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0369a1">OPS CONTROL PLANE (Network: skm_ops_net | Quadlet Role: roles/ops_quadlet/)</text>
+  <rect x="758" y="62" width="174" height="18" rx="3" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="845" y="74" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#0369a1">4 PROTECTED + 1 OPTIONAL</text>
+
+  <!-- Ops Card 1: skm-gitea -->
+  <rect x="28" y="88" width="166" height="60" rx="5" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="28" y="88" width="5" height="60" rx="2" fill="#0284c7"/>
+  <text x="41" y="106" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">skm-gitea</text>
+  <text x="41" y="121" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#334155">127.0.0.1:3001 / :2222</text>
+  <text x="41" y="137" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="700" fill="#047857">PROTECTED · Sovereign Git</text>
+
+  <!-- Ops Card 2: skm-semaphore -->
+  <rect x="218" y="88" width="180" height="60" rx="5" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="218" y="88" width="5" height="60" rx="2" fill="#0284c7"/>
+  <text x="231" y="106" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">skm-semaphore</text>
+  <text x="231" y="121" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#334155">127.0.0.1:3000 · keep-id 1001</text>
+  <text x="231" y="137" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="700" fill="#047857">PROTECTED · 9 Templates</text>
+
+  <!-- Ops Card 3: skm-ara -->
+  <rect x="422" y="88" width="168" height="60" rx="5" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="422" y="88" width="5" height="60" rx="2" fill="#0284c7"/>
+  <text x="435" y="106" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">skm-ara</text>
+  <text x="435" y="121" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#334155">127.0.0.1:8000 · REST API</text>
+  <text x="435" y="137" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="700" fill="#047857">PROTECTED · Audit Records</text>
+
+  <!-- Ops Card 4: skm-ops-postgres -->
+  <rect x="614" y="88" width="174" height="60" rx="5" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.6"/>
+  <rect x="614" y="88" width="5" height="60" rx="2" fill="#1e3a8a"/>
+  <text x="627" y="106" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">skm-ops-postgres</text>
+  <text x="627" y="121" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#334155">127.0.0.1:5433 · PG 16</text>
+  <text x="627" y="137" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="700" fill="#b91c1c">CORE DB (Requires=)</text>
+
+  <!-- Ops Card 5: skm-grafana -->
+  <rect x="804" y="88" width="128" height="60" rx="5" fill="#ffffff" stroke="#d97706" stroke-width="1.3" stroke-dasharray="4,2"/>
+  <rect x="804" y="88" width="5" height="60" rx="2" fill="#d97706"/>
+  <text x="816" y="106" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">skm-grafana</text>
+  <text x="816" y="121" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#334155">:8088 · uid 472</text>
+  <text x="816" y="137" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" fill="#b45309">Optional UI</text>
+
+  <!-- Ops arrows -->
+  <line x1="218" y1="112" x2="196" y2="112" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#arrow-blue)"/>
+  <text x="207" y="106" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" font-weight="700" fill="#1d4ed8">Git</text>
+  <line x1="398" y1="112" x2="420" y2="112" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#arrow-blue)"/>
+  <text x="409" y="106" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" font-weight="700" fill="#1d4ed8">ARA</text>
+
+  <!-- Shared SQL bus to skm-ops-postgres -->
+  <polyline points="111,148 111,188 701,188 701,150" fill="none" stroke="#1e3a8a" stroke-width="1.3" marker-end="url(#arrow-blue)"/>
+  <line x1="308" y1="148" x2="308" y2="188" stroke="#1e3a8a" stroke-width="1.3"/>
+  <line x1="506" y1="148" x2="506" y2="188" stroke="#1e3a8a" stroke-width="1.3"/>
+  <rect x="335" y="160" width="280" height="17" rx="3" fill="#ffffff" stroke="#93c5fd" stroke-width="1"/>
+  <text x="475" y="172" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" font-weight="700" fill="#1e3a8a">PostgreSQL State Bus (gitea, semaphore, ara DBs)</text>
+
+  <!-- ZONE 2: SSH EXECUTION BRIDGE -->
+  <rect x="16" y="216" width="928" height="44" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+  <text x="32" y="235" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#5b21b6">MANAGED HOST CONTROL PLANE BRIDGE (SSH: host.containers.internal:22 · Key: id_ed25519_semaphore)</text>
+  <text x="32" y="250" font-family="DejaVu Sans Mono, monospace" font-size="9.3" fill="#334155">User Systemd (Linger=yes, XDG_RUNTIME_DIR=/run/user/$UID) · 9 Rootless Podman Secrets · 17 Sovereign Host Storage Paths</text>
+
+  <!-- Arrow Semaphore -> Host Bridge -->
+  <line x1="270" y1="148" x2="270" y2="214" stroke="#6d28d9" stroke-width="1.7" marker-end="url(#arrow-purple)"/>
+  <rect x="174" y="196" width="92" height="15" rx="3" fill="#ffffff" stroke="#c4b5fd" stroke-width="1"/>
+  <text x="220" y="207" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" font-weight="700" fill="#6d28d9">Ansible / SSH</text>
+
+  <!-- Arrow Host Bridge -> Mail Data Plane -->
+  <line x1="480" y1="260" x2="480" y2="276" stroke="#047857" stroke-width="1.7" marker-end="url(#arrow-green)"/>
+
+  <!-- ZONE 3: MAIL DATA PLANE (9 PER-SERVICE PODS) -->
+  <rect x="16" y="278" width="928" height="270" rx="6" fill="#f0fdf4" stroke="#059669" stroke-width="1.5"/>
+  <text x="28" y="297" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#065f46">MAIL DATA PLANE (Network: &lt;prefix&gt;-net 10.91.0.0/16 · 9 Decoupled Per-Service Pods · roles/podman_quadlet/)</text>
+
+  <!-- ROW 1: EDGE & IDENTITY -->
+  <!-- proxy -->
+  <rect x="30" y="310" width="286" height="62" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+  <rect x="30" y="310" width="5" height="62" rx="2" fill="#059669"/>
+  <text x="44" y="328" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">1. proxy (BunkerWeb WAF + Mail Streams)</text>
+  <text x="44" y="343" font-family="DejaVu Sans Mono, monospace" font-size="8.6" fill="#334155">:8443 HTTPS · :8465/:8587 SMTP · :8993 IMAPS</text>
+  <text x="44" y="358" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#475569">keep-id 101:101 · aardvark-dns DNS_RESOLVERS (.1)</text>
+
+  <!-- web -->
+  <rect x="342" y="310" width="276" height="62" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+  <rect x="342" y="310" width="5" height="62" rx="2" fill="#059669"/>
+  <text x="356" y="328" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">2. web (Roundcube 1.6 Webmail)</text>
+  <text x="356" y="343" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#334155">HTTP :80 · mail.songketmail.internal</text>
+  <text x="356" y="358" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#475569">Generic OIDC / XOAUTH2 SSO · Default rootless NS</text>
+
+  <!-- keycloak -->
+  <rect x="644" y="310" width="286" height="62" rx="5" fill="#ffffff" stroke="#6d28d9" stroke-width="1.5"/>
+  <rect x="644" y="310" width="5" height="62" rx="2" fill="#6d28d9"/>
+  <text x="658" y="328" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">6. keycloak (Keycloak 26 OIDC/OAuth2)</text>
+  <text x="658" y="343" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#334155">:8085 · auth / keycloak.songketmail.internal</text>
+  <text x="658" y="358" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#475569">keep-id 1000:1000 · KC_DB=postgres · aud: dovecot</text>
+
+  <!-- Row 1 horizontal connectors -->
+  <line x1="316" y1="341" x2="340" y2="341" stroke="#047857" stroke-width="1.4" marker-end="url(#arrow-green)"/>
+  <line x1="618" y1="341" x2="642" y2="341" stroke="#6d28d9" stroke-width="1.4" marker-end="url(#arrow-purple)"/>
+
+  <!-- ROW 2: MAIL CORE -->
+  <!-- postfix -->
+  <rect x="30" y="392" width="286" height="62" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+  <rect x="30" y="392" width="5" height="62" rx="2" fill="#059669"/>
+  <text x="44" y="410" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">3. postfix (SMTP MTA)</text>
+  <text x="44" y="425" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#334155">Port :587 · boky/postfix</text>
+  <text x="44" y="440" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#475569">Pre-templated main.cf · Spooled queue</text>
+
+  <!-- dovecot -->
+  <rect x="342" y="392" width="276" height="62" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+  <rect x="342" y="392" width="5" height="62" rx="2" fill="#059669"/>
+  <text x="356" y="410" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">4. dovecot (IMAP/S &amp; Obox Storage)</text>
+  <text x="356" y="425" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#334155">Ports :143 / :993 / :24 · TLS Enforced</text>
+  <text x="356" y="440" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#475569">XOAUTH2/OAUTHBEARER + ROPC · zstd:3 S3</text>
+
+  <!-- rspamd -->
+  <rect x="644" y="392" width="286" height="62" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+  <rect x="644" y="392" width="5" height="62" rx="2" fill="#059669"/>
+  <text x="658" y="410" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">5. rspamd (Anti-Spam &amp; DKIM/DMARC)</text>
+  <text x="658" y="425" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#334155">Ports :11332–11334 · StartPeriod=60s</text>
+  <text x="658" y="440" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#475569">keep-id 11333:11333 · Neural spam classifier</text>
+
+  <!-- Vertical connectors Row 1 -> Row 2 -->
+  <line x1="173" y1="372" x2="173" y2="390" stroke="#475569" stroke-width="1.3" marker-end="url(#arrow-slate)"/>
+  <line x1="480" y1="372" x2="480" y2="390" stroke="#475569" stroke-width="1.3" marker-end="url(#arrow-slate)"/>
+  <line x1="618" y1="406" x2="644" y2="372" stroke="#6d28d9" stroke-width="1.3" stroke-dasharray="3,2" marker-end="url(#arrow-purple)"/>
+
+  <!-- ROW 3: PERSISTENCE & PKI -->
+  <!-- smallstep -->
+  <rect x="30" y="474" width="286" height="62" rx="5" fill="#ffffff" stroke="#b45309" stroke-width="1.4"/>
+  <rect x="30" y="474" width="5" height="62" rx="2" fill="#d97706"/>
+  <text x="44" y="492" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">8. smallstep (ACMEv2 Private CA)</text>
+  <text x="44" y="507" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#334155">Port :9000 · /acme/acme/directory</text>
+  <text x="44" y="522" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#475569">keep-id 1000:1000 · Manual Root CA custody</text>
+
+  <!-- s3 -->
+  <rect x="342" y="474" width="276" height="62" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+  <rect x="342" y="474" width="5" height="62" rx="2" fill="#059669"/>
+  <text x="356" y="492" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">7. s3 (RustFS Object Storage)</text>
+  <text x="356" y="507" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#334155">Ports :9000–9001 · Podman Secret Auth</text>
+  <text x="356" y="522" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#475569">keep-id 10001:10001 · Dispersed mailbox objects</text>
+
+  <!-- db -->
+  <rect x="644" y="474" width="286" height="62" rx="5" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.6"/>
+  <rect x="644" y="474" width="5" height="62" rx="2" fill="#1e3a8a"/>
+  <text x="658" y="492" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">9. db (PostgreSQL 16-Alpine)</text>
+  <text x="658" y="507" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#334155">Port :5432 · /var/lib/postgresql/data:Z</text>
+  <text x="658" y="522" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#1e3a8a">mail + keycloak DBs · Stopped LAST on shutdown</text>
+
+  <!-- Vertical connectors Row 2 -> Row 3 (routed cleanly in gutter, no card overlap) -->
+  <line x1="480" y1="454" x2="480" y2="472" stroke="#047857" stroke-width="1.3" marker-end="url(#arrow-green)"/>
+  <polyline points="930,341 937,341 937,505 932,505" fill="none" stroke="#1e3a8a" stroke-width="1.4" stroke-dasharray="4,2" marker-end="url(#arrow-blue)"/>
+</svg>
