@@ -1,9 +1,16 @@
-[MENTAL ANCHOR - 2026-10-31 JULES HISTORICAL ARCHIVE & PALACE SYNC]
-Project State: SongketMail Infrastructure & Jules Historical Export for Antigravity
-Status: Complete, 100% Tests Passing (681/681 under pytest)
+[MENTAL ANCHOR - 2026-12-02 EOD: PHASE 1D COMPLETE, KEYCLOAK 26 SSO LIVE & 14/14 QUADLETS HEALTHY]
+Project State: SongketMail Single-Node Sovereign Fabric (9 Mail Pods + 5 Ops Control Plane Quadlets)
+Status: Complete on Workstation, 14/14 Containers UP (healthy), 25 active skm* systemd units (Linger=yes), 674 passed / 1 skipped under pytest, check_secrets.sh PASSED
+Git Sync: HEAD synced across origin/main (GitHub) and gitea/main (sovereign Gitea)
 
-Key Accomplishments Today:
-1. Google Jules Historical Archive (.agents/brain/jules_history/): Exported complete session catalog (30 sessions), connected sources, user settings, setup script, test command, and 58 operational memories into sovereign .agents/brain storage for seamless handover to Google Antigravity.
-2. E2E Test Suite Fix (tests/test_playwright_e2e.py): Resolved context manager syntax error by eliminating duplicate TCPServer bindings; verified all Playwright E2E and unit test scenarios pass cleanly.
-3. DSOM Brain Palace Manifests (.agents/brain/): Updated active_context_manifest.md, checkpoint_summary.txt, task.md, and walkthrough.md to track the Jules historical preservation milestone.
-4. Agent Skills & Protocol Integration (.agents/skills/jules-agent-protocol/): Linked historical export repository to Antigravity skill registers.
+Key Accomplishments Today (2026-12-02):
+1. 19-Member Council Audit (0ceea32, cd8a669): Unanimous 19.50/19.50 verdict endorsing Option A (Stabilise Single Node First) with full Remediation Blueprint and verbatim transcript.
+2. Council Remediation Phases 1A-1C (fc9fc87, b7ec1bc): Zero hardcoded passwords, widened check_secrets.sh, postgres:16-alpine + /var/lib/postgresql/data:Z, Restart haproxy handler, ansible.cfg (become=False + ara_default), Smallstep certs & RustFS secret hardening, and 5 reboot-safe Ops Quadlets (roles/ops_quadlet/).
+3. Phase 1D Stabilisation, GitOps & RPO/RTO Proof (e976807, fa8dcae, 9f74abc): Per-daemon UserNS=keep-id, persistent smallstep/secrets, verified Smallstep ACMEv2 TLS trust from BunkerWeb, live Gitea + SemaphoreUI (8 templates, /var/lib/semaphore/pylibs ARA client) + ARA pipeline, live 8s RPO/RTO restore drill (<900s gate), and Dependabot Gemfile.lock cleanup.
+4. PostgreSQL-Backed Keycloak 26 SSO for Dovecot 2.3 & Roundcube 1.6 (fa3ddca, f79562b): Deployed quay.io/keycloak/keycloak:26.1.4 (skm_test-keycloak) backed by cluster PostgreSQL, verified IMAPS 993 XOAUTH2 + ROPC LOGIN, verified BunkerWeb HTTPS :8443 HTTP 200 for mail.songketmail.internal & auth.songketmail.internal, added playbooks/bootstrap_keycloak_sso.yml, and persisted dovecot-keycloak-sso + managing-podman + songketmail-architecture skills.
+
+Next Session Handover Priorities:
+1. Wire Postfix outbound submission SASL (smtpd_sasl_type = dovecot) to Dovecot/Keycloak auth.
+2. Expose the 4 Ops UIs (git., semaphore., ara., monitor.songketmail.internal) behind Smallstep HTTPS via BunkerWeb/HAProxy.
+3. Enforce sslmode=verify-full on PostgreSQL and Smallstep leaf certificates on internal Dovecot/Postfix/RustFS hops.
+4. Run multi-day host reboot soak test and 2-node VM portability check (<30% Quadlet churn) before Phase 2 clustering.

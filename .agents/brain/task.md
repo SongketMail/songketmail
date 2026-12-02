@@ -4,7 +4,7 @@ type: "task_tracker"
 title: "Active Task Tracker & Milestones"
 description: "Live milestone and remediation progress tracker for SongketMail single-node stabilisation and cluster readiness."
 resource: "file:///.agents/brain/task.md"
-timestamp: "2026-12-02T10:30:00+08:00"
+timestamp: "2026-12-02T16:22:00+08:00"
 topics: [dsom, task, brain, milestones, council, remediation, antigravity]
 status: stable
 ---
@@ -37,9 +37,15 @@ status: stable
 
 ### Phase 1D: End-to-End Mail Verification, GitOps & RPO Gate (Completed on Workstation)
 - [x] Bring up and stabilise all **8/8 Mail Data Plane Quadlets** + **5/5 Ops Control Plane Quadlets** (`13/13` healthy) with per-daemon `UserNS=keep-id`, persistent `smallstep/secrets`, and verified Smallstep ACMEv2 TLS trust from BunkerWeb.
-- [x] Provision sovereign Gitea repository (`admin/songketmail.git`), SemaphoreUI project/repo/inventory/ARA environment/7 Task Templates, and prove live SemaphoreUI → Gitea → Ansible → ARA execution.
+- [x] Provision sovereign Gitea repository (`admin/songketmail.git`), SemaphoreUI project/repo/inventory/ARA environment/8 Task Templates, and prove live SemaphoreUI → Gitea → Ansible → ARA execution.
 - [x] Execute live `playbooks/backup_restore_drill.yml` achieving **8s RTO/RPO** (`<900s` Council Kill Criterion) and triage stale `Gemfile.lock` Dependabot alerts.
 - [x] Implement PostgreSQL-backed **Keycloak 26** (`skm_test-keycloak`), **Dovecot 2.3 OAuth2** (`XOAUTH2`/`OAUTHBEARER` + ROPC + Keycloak 26 audience mapper), **Roundcube 1.6 OIDC SSO**, and **BunkerWeb** Podman `DNS_RESOLVERS` + `auth.songketmail.internal` routing (`14/14` healthy).
+- [x] Persist Phase 1A–1D and Keycloak 26 / Dovecot OAuth2 / BunkerWeb invariants into workspace skills (`dovecot-keycloak-sso`, `managing-podman`, `songketmail-architecture`) and sync EOD Memory Palace & Triple-Ledger.
+
+### Next Session Backlog (Queued for Phase 1D Closeout / Pre-Phase 2)
+- [ ] Wire Postfix outbound submission SASL (`smtpd_sasl_type = dovecot`) to the Dovecot/Keycloak auth backend.
+- [ ] Expose the 4 Ops UIs (`git.`, `semaphore.`, `ara.`, `monitor.songketmail.internal`) behind Smallstep HTTPS via BunkerWeb/HAProxy.
+- [ ] Enforce `sslmode=verify-full` on PostgreSQL and Smallstep leaf certificates across internal Dovecot/Postfix/RustFS hops.
 - [ ] Run multi-day production host reboot soak test and 2-node VM template-portability check (`<30%` churn) before opting into Phase 2 clustering.
 
 ---

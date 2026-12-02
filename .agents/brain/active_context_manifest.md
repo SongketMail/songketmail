@@ -1,35 +1,42 @@
 ---
-okf_version: "0.1"
+okf_version: "0.2"
 type: "manifest"
 title: "Active Context Manifest & Cognitive Twin State"
-timestamp: 2026-10-31T17:30:00Z
-topics: [dsom, manifest, brain, cognitive_twin, jules_history, antigravity]
+description: "Live architectural state, running fabric inventory, and Cognitive Twin memory manifest for SongketMail."
+resource: "file:///.agents/brain/active_context_manifest.md"
+timestamp: "2026-12-02T16:22:00+08:00"
+topics: [dsom, manifest, brain, cognitive_twin, podman, keycloak, gitops, jules_history, antigravity]
+status: stable
 ---
 
 # 🧠 Active Context Manifest & Cognitive Twin State
 
 ## 📌 Project Overview
-SongketMail Infrastructure, Storage Performance Tuning, and Jules Historical Archive Specification.
+SongketMail Sovereign Rootless Email Fabric (Podman 5.7+ Systemd Quadlets, Ansible, PostgreSQL-backed Keycloak 26 SSO, Smallstep Private CA, Sovereign GitOps Control Plane, Storage Performance Tuning, and Jules Historical Archive).
 
 ## 🏛️ Active Palace State & Architecture
-- **Jules Historical Archive**: `.agents/brain/jules_history/` (Full export of all 30 merged sessions, sources, settings, and 58 operational memories for Google Antigravity inspection).
-- **Session Catalog**: `.agents/brain/jules_history/sessions_catalog.md` and `sessions.json`.
-- **Part 29 Documentation**: `docs/nfs-ceph-performance-tuning.md` and `.html` (UK English).
-- **Ceph RBD fio Utility**: `scripts/benchmark_ceph_rbd_fio.sh`.
-- **Code Health Configs**: `pyproject.toml` (ruff) and `.yamllint` (yamllint).
-- **Molecule Testing**: `ceph_deploy/molecule/default/` (`molecule.yml`, `converge.yml`, `verify.yml`).
-- **Playwright E2E Tests**: `tests/test_playwright_e2e.py` (Fixed socket server context management).
-- **Unit Test Suite**: 681+ test cases passing 100% under pytest (`tests/test_all.py`, `tests/test_benchmark_ceph_rbd_fio.py`, `tests/test_playwright_e2e.py`, etc.).
-- **Podman 5.7.0 Skill**: `.agents/skills/managing-podman/SKILL.md` (Rootless Podman, Quadlets, Buildah, Skopeo, Docker parity).
-- **Podman Namespace-Like Grouping**:
-  - **Pod Grouping**: `PodName={{ cluster_prefix }}_pod` with `UserNS=keep-id:uid={{ songketmail_uid }},gid={{ songketmail_gid }}`.
-  - **Network & Label Grouping**: `NetworkName={{ podman_network_name }}` and `Label=fabric_cluster={{ cluster_prefix }}` (filter via `podman ps --filter label=fabric_cluster=<cluster_prefix>`).
-  - **Rootless User Isolation**: Parameterized via `songketmail_user`, `songketmail_uid`, `songketmail_gid`, and `storage_base_path` in `group_vars/all.yml`.
+- **Live Single-Node Fabric (`14/14` UP & Healthy, `25` active `skm*` systemd user units, `Linger=yes`)**:
+  - **9 Mail Data Plane Per-Service Pods (`skm_test-net`, `10.91.0.0/16`)**: `db` (`postgres:16-alpine`), `keycloak` (`quay.io/keycloak/keycloak:26.1.4`, `KC_DB=postgres`, `keycloak.songketmail.internal`), `smallstep` (ACMEv2 Private CA), `s3` (RustFS), `rspamd`, `dovecot` (2.3 `XOAUTH2`/`OAUTHBEARER` + TLS ROPC), `postfix`, `web` (Roundcube 1.6 OIDC SSO), and `proxy` (BunkerWeb HTTPS `:8443` + TLS mail streams `:8465`/`:8587`/`:8993`).
+  - **5 Ops Control Plane Quadlets (`skm_ops_net`, `roles/ops_quadlet/`)**: `skm-ops-postgres` (`:5433`), `skm-gitea` (`:3001`, SSH `:2222`), `skm-semaphore` (`:3000`, 8 declarative Task Templates, `/var/lib/semaphore/pylibs` ARA client), `skm-ara` (`:8000`, PostgreSQL-backed), and `skm-grafana` (`:8088`).
+- **Rootless Isolation & Secrets Sovereignty**:
+  - **Per-Daemon `UserNS=keep-id`**: `proxy=101:101`, `s3=10001:10001`, `rspamd=11333:11333`, `smallstep=1000:1000`, `keycloak=1000:1000`, `semaphore=1001:1001`, `grafana=472:472`; `dovecot` and `web` use default rootless userns.
+  - **9 Active Podman Secrets** (zero plaintext secrets in Git, verified by `scripts/check_secrets.sh`): `skm_ops_db_password`, `skm_ops_admin_password`, `skm_test_postgres_password`, `skm_test_rustfs_secret_key`, `skm_test_keycloak_db_password`, `skm_test_keycloak_admin_password`, `skm_test_keycloak_dovecot_secret`, `skm_test_keycloak_roundcube_secret`, and `skm_test_demo_mail_password`.
+  - **17 Node-Isolated Host Storage Directories** under `storage_base_path` (including `keycloak/data` and `roundcube/custom`).
+- **Sovereign Dual-Remote GitOps**:
+  - Synced across `origin` (GitHub `SongketMail/songketmail`) and `gitea` (`http://127.0.0.1:3001/admin/songketmail.git`).
+  - Verified live `playbooks/backup_restore_drill.yml` RPO/RTO gate (**8s** vs `<900s` Council Kill Criterion).
 - **19-Member Council Production & Cluster Audit (2026-12-02)**:
-  - Verdict (`A-STABILISE-SINGLE-NODE-FIRST`, 19.50/19.50, 57/57 live seats): `docs/explanation/COUNCIL-SONGKETMAIL-PRODUCTION-CLUSTER-AUDIT-20261202.md`
+  - Verdict (`A-STABILISE-SINGLE-NODE-FIRST`, `19.50/19.50`, `57/57` live seats): `docs/explanation/COUNCIL-SONGKETMAIL-PRODUCTION-CLUSTER-AUDIT-20261202.md`
   - Remediation Blueprint (10 defects, TLS-in-transit, SemaphoreUI/ARA/Gitea, Phase 2 cluster gates): `docs/reference/SONGKETMAIL-ARCHITECTURE-AUDIT-REMEDIATION-PLAN.md`
   - Verbatim Transcript: `references/council/council-songketmail-production-cluster-audit-20261202-transcript.md`
+- **Project Agent Skills (`.agents/skills/`)**:
+  - Includes `dovecot-keycloak-sso`, `managing-podman`, `songketmail-architecture`, `songketmail-deployment`, `s3-storage-integration`, `ceph-deployment`, `dockpod-integration`, `jekyll-gh-pages`, `jules-agent-protocol`, `jules-sandbox-mode`, `template-unification`, and `wsl-development-feedback`.
+- **Quality & Testing Harness**:
+  - **Unit Test Suite**: `.venv/bin/pytest -q --ignore=tests/test_playwright_e2e.py` (`674 passed, 1 skipped`, `75` OKF Markdown files validated).
+  - **Playwright E2E, Molecule & Linters**: `tests/test_playwright_e2e.py`, `ceph_deploy/molecule/default/`, `pyproject.toml` (`ruff`), `.yamllint`.
+  - **Storage & Performance**: `docs/nfs-ceph-performance-tuning.md` and `scripts/benchmark_ceph_rbd_fio.sh`.
+- **Jules Historical Archive**: `.agents/brain/jules_history/` (Full export of 30 merged sessions, `sessions_catalog.md`, `sessions.json`, and 58 operational memories).
 
 ---
-*Deep State of Mind (DSOM) For My AI Protocol | Harisfazillah Jamel (LinuxMalaysia) | 2026-10-31*
+*Deep State of Mind (DSOM) For My AI Protocol | Harisfazillah Jamel (LinuxMalaysia) | 2026-12-02*
 *Standard: UK English | DBP-standard Bahasa Melayu Malaysia (Piawai) | GNU General Public License v3.0*
