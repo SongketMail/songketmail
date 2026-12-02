@@ -114,9 +114,9 @@
       changed_when: false
       when: not (is_limited_environment | default(false) | bool)
 
-    - name: Compute filtered non-protected Pod units to stop
+    - name: Compute filtered non-protected Pod units to stop (preserving reverse dependency order)
       ansible.builtin.set_fact:
-        pod_units_to_stop: "{{ (discovered_pod_units.stdout_lines | default([])) | difference(protected_systemd_units) | unique }}"
+        pod_units_to_stop: "{{ (discovered_pod_units.stdout_lines | default([])) | reject('in', protected_systemd_units) | list }}"
       when: not (is_limited_environment | default(false) | bool)
 
     - name: Guardrail — ensure no protected systemd unit is targeted for Pod shutdown
