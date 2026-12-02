@@ -157,9 +157,9 @@
         - { name: "{{ cluster_prefix }}_db-pod.service", state: "{{ 'restarted' if ('db' in changed_pods or 'db' in changed_containers) else 'started' }}" }
         - { name: "{{ cluster_prefix }}_db.service", state: "started" }
 
-    - name: Wait for cluster PostgreSQL to accept connections
+    - name: Wait for cluster PostgreSQL to accept connections (up to 90s for first-time initdb)
       ansible.builtin.shell: |
-        for i in $(seq 1 30); do
+        for i in $(seq 1 90); do
           podman exec "{{ cluster_prefix }}-db" pg_isready -U "{{ postgres_user }}" -d "{{ postgres_db }}" && exit 0
           sleep 1
         done

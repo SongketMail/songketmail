@@ -158,3 +158,15 @@
 - name: Import Base-OS HAProxy ingress forwarder tasks
   ansible.builtin.import_tasks: ingress.yml
   when: not (is_limited_environment | default(false) | bool)
+
+- name: Ensure Podman AppArmor profile is loaded on Ubuntu 24.04+ hosts (unprivileged userns)
+  ansible.builtin.shell: |
+    set -euo pipefail
+    if [ -f /etc/apparmor.d/podman ] && command -v apparmor_parser >/dev/null 2>&1; then
+      apparmor_parser -r /etc/apparmor.d/podman
+    fi
+  args:
+    executable: /bin/bash
+  become: yes
+  changed_when: false
+  when: not (is_limited_environment | default(false) | bool)
