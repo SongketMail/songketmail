@@ -5,7 +5,7 @@ title: "SongketMail Deployment Skill"
 name: songketmail-deployment
 description: "Guides AI agents through host preparation, Ansible FQCN compliance, rootless session variables, and Quadlet activation."
 resource: "file:///.agents/skills/songketmail-deployment/SKILL.md"
-timestamp: "2026-12-02T10:10:00+08:00"
+timestamp: "2026-12-02T10:45:00+08:00"
 topics: [skills, deployment, ansible, fqcn]
 status: stable
 ---
@@ -88,6 +88,10 @@ To apply changes or activate containers:
 8. **Avoid Self-Restart Callback Drops on ARA Updates:** When `playbooks/deploy_ops_stack.yml` modifies `skm_ops_ara.container` and restarts `skm-ara` mid-run, pass `ANSIBLE_CALLBACKS_ENABLED=ansible.posix.profile_tasks` so `ara_default` does not hit transient `Connection refused` during the restart, then verify live recording via a subsequent run (e.g., `playbooks/bootstrap_gitops.yml`).
 9. **Stage Before Secret Scanning:** Because `scripts/check_secrets.sh` scans tracked/staged files (`git ls-files`), newly created files are missed if scanned before staging. Always run `git add -A && ./scripts/check_secrets.sh` prior to `git commit`.
 10. **Fail-Closed Baseline Mail Configs & Entrypoint Preservation:** Never default Dovecot `passdb` to `nopassword=y` (use fail-closed `passdb { driver = static; deny = yes }` until PostgreSQL SQL auth is wired); never override `boky/postfix`'s entrypoint or bind-mount an empty directory over `/etc/postfix` (mount targeted overrides such as `/etc/postfix/songketmail-main.cf:ro,Z`).
+11. **Parent `0700` Privacy Without Breaking Daemon-Chowned Subdirectories:** Enforce `mode: '0700'` on the parent `storage_base_path` directory, and omit `mode:` when ensuring child subdirectories exist in `playbooks/deploy_quadlets.yml`. Forcing `0700` on subdirs breaks idempotent re-runs (`Errno 1 Operation not permitted`) once containers (`postfix/spool`, `roundcube/config`) chown mountpoints to internal subuids.
+12. **SemaphoreUI + ARA Side-Loading & Air-Gapped `skip_galaxy_install`:** Run `skm-semaphore` with `UserNS=keep-id:uid=1001,gid=1001`, install pure-Python `ara` into persistent `~/var/srv/skm_ops/semaphore/pylibs` (`uv pip install --target`), and set `PYTHONPATH=/var/lib/semaphore/pylibs`, `ANSIBLE_CALLBACK_PLUGINS=/var/lib/semaphore/pylibs/ara/plugins/callback`, and `ARA_API_SERVER=http://skm-ara:8000`. Because SemaphoreUI runs `ansible-galaxy --force` whenever `playbooks/requirements.yml` is present, set `task_params: { skip_galaxy_install: true, allow_override_skip_galaxy_install: true }` on templates that do not require Galaxy downloads (and pass `params: {"skip_galaxy_install": true}` when triggering via API) so air-gapped runs finish in seconds.
+13. **Credential-Free Dual-Remote Push & Safe `pkill -f`:** Never embed credentials in `.git/config` for the sovereign `gitea` remote; authenticate pushes with an ephemeral `0700` `GIT_ASKPASS` script reading `podman secret inspect --showsecret` (deleted immediately after push) while keeping `main` tracking `origin/main` and pushing to both `origin` and `gitea`. When killing stray processes in shell commands, always bracket the first character (`pkill -9 -f '[a]nsible-galaxy'`) to avoid self-matching (`exit 137`).
+14. **Continuous RPO Verification & Static-Docs Lockfile Triage:** Validate backups with `playbooks/backup_restore_drill.yml` (live canary seed → `pg_dump` + SHA-256 cert/config snapshot → simulated `DROP TABLE` → full restore asserting `<900s` RPO/RTO). When GitHub Pages deploys `./docs` statically without Bundler, keep stale `Gemfile.lock` untracked and `.gitignore`d (retaining `Gemfile` / `docs/Gemfile`) to avoid false Dependabot noise.
 
 ---
 *Deep State of Mind (DSOM) For My AI Protocol | Harisfazillah Jamel (LinuxMalaysia) | 2026-12-02*

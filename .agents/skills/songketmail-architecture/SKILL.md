@@ -5,7 +5,7 @@ title: "SongketMail Architecture Skill"
 name: songketmail-architecture
 description: "Teaches AI agents the architectural rules, the Persistence Trinity, per-service Pod isolation, and keep-id mapping requirements for SongketMail."
 resource: "file:///.agents/skills/songketmail-architecture/SKILL.md"
-timestamp: "2026-12-02T10:10:00+08:00"
+timestamp: "2026-12-02T10:45:00+08:00"
 topics: [skills, architecture, songketmail, systemd, podman, tls]
 status: stable
 ---
@@ -27,9 +27,9 @@ SongketMail is composed of **eight decoupled mail container services** running i
 5.  **`s3`**: RustFS S3-compatible object storage for remote, compressed, and dispersed mailbox objects (`RUSTFS_SECRET_KEY` injected via `podman secret`).
 6.  **`web`**: Roundcube webmail client (upstream `web:80` behind BunkerWeb TLS termination).
 7.  **`rspamd`**: Spam filtering, DKIM/DMARC signing, and antivirus checks (`HealthStartPeriod=60s`).
-8.  **`smallstep`**: Internal Step-CA ACME server issuing short-lived TLS certificates into `smallstep/certs` (`/home/step/certs:Z`).
+8.  **`smallstep`**: Internal Step-CA ACME server (`DOCKER_STEPCA_INIT_ACME=true`) issuing short-lived TLS certificates into `smallstep/certs` (`/home/step/certs:Z`) while isolating private keys and password files in `smallstep/secrets` (`/home/step/secrets:Z`, never shared with `proxy`).
 
-Alongside the mail fabric, the **Ops Control Plane (`skm_ops` Quadlets)** runs on an isolated `skm_ops_net.network` with five rootless systemd services: `skm-ops-postgres` (`postgres:16-alpine`), `skm-gitea` (sovereign Git mirror, `INSTALL_LOCK=true`), `skm-semaphore` (Ansible UI), `skm-ara` (PostgreSQL-backed Ansible telemetry), and `skm-grafana` (observability UI, `UserNS=keep-id:uid=472,gid=472`).
+Alongside the mail fabric, the **Ops Control Plane (`skm_ops` Quadlets)** runs on an isolated `skm_ops_net.network` with five rootless systemd services: `skm-ops-postgres` (`postgres:16-alpine`), `skm-gitea` (sovereign Git mirror, `INSTALL_LOCK=true`), `skm-semaphore` (Ansible UI with `UserNS=keep-id:uid=1001,gid=1001` and persistent `/var/lib/semaphore/pylibs` ARA client), `skm-ara` (PostgreSQL-backed Ansible telemetry), and `skm-grafana` (observability UI, `UserNS=keep-id:uid=472,gid=472`).
 
 ## 🏛️ The Persistence Trinity Strategy
 AI agents must align every design decision with the Persistence Trinity:
@@ -41,15 +41,15 @@ AI agents must align every design decision with the Persistence Trinity:
     - High-level orchestrations must utilise systemd Quadlets rather than docker-compose or ad-hoc `podman run` scripts.
     - Quadlet configurations (`.container`, `.pod`, `.network`) are placed under the user's home directory (`~/.config/containers/systemd/`).
 3.  **Node-Isolated Host Storage & Sovereignty**
-    - All persistent volumes point to host directories under `/var/srv/songketmail` or a parameterised storage root.
-    - **User Namespace Keep-ID Mapping** is enforced where containers require native host-user ownership:
+    - All persistent volumes point to host directories under a strict `0700` parent storage root (`/var/srv/songketmail` or parameterised `storage_base_path`).
+    - **Per-Daemon User Namespace Keep-ID Mapping** maps each non-root daemon natively to the host service user (`proxy=101:101`, `s3=10001:10001`, `rspamd=11333:11333`, `smallstep=1000:1000`, `semaphore=1001:1001`, `grafana=472:472`; default rootless userns for `dovecot` and `web` master processes):
       ```ini
       UserNS=keep-id:uid=2001,gid=2001
       ```
-    - This maps the unprivileged user/group UID/GID natively inside and outside the container so files are owned directly by the host service user with no root/sudo privileges required for backups, auditing, or management.
+    - This preserves native host ownership for backups, auditing, and cross-pod read-only cert sharing with no root/sudo privileges required.
 
 ## 🗄️ Storage Paths & Subdirectories
-The fabric enforces a strict host-level directory schema under `/var/srv/songketmail`. There are **14 specific folders** provisioned with `0700` permissions and owned by the `songketmail` user (UID/GID 2001):
+The fabric enforces a strict host-level directory schema under a `0700` parent root (`/var/srv/songketmail`). There are **15 specific folders** owned by the `songketmail` service user (UID/GID 2001):
 1.  `nginx/conf` - Reverse proxy site configurations.
 2.  `certs` - SSL/TLS certificates and keys.
 3.  `postfix/config` - Postfix maps, virtual lookup policies, and baseline `main.cf`.
@@ -64,6 +64,7 @@ The fabric enforces a strict host-level directory schema under `/var/srv/songket
 12. `rspamd/config` - Filter rules, local symbols, and classifier settings.
 13. `rspamd/data` - Local database cache for spam neural weights and history.
 14. `smallstep/certs` - Internal Step-CA root and leaf certificates shared read-only with BunkerWeb.
+15. `smallstep/secrets` - Internal Step-CA private keys and password file (mounted exclusively into `smallstep`, never shared with `proxy`).
 
 ---
 *Deep State of Mind (DSOM) For My AI Protocol | Harisfazillah Jamel (LinuxMalaysia) | 2026-12-02*
