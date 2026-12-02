@@ -129,6 +129,7 @@
           Authorization: "Bearer {{ kc_token.json.access_token }}"
         return_content: yes
       register: kc_clients
+      no_log: true
 
     - name: Create confidential Dovecot OAuth2 client in Keycloak if absent
       ansible.builtin.uri:
@@ -192,6 +193,7 @@
         - "{{ keycloak_roundcube_client_id }}"
         - "{{ keycloak_dovecot_client_id }}"
       register: kc_aud_clients
+      no_log: true
 
     - name: Check existing protocol mappers on Roundcube and Dovecot clients
       ansible.builtin.uri:
@@ -203,6 +205,7 @@
         return_content: yes
       loop: "{{ kc_aud_clients.results }}"
       register: kc_aud_mappers
+      no_log: true
 
     - name: Add Keycloak 26 Audience Protocol Mapper (dovecot-audience) to Roundcube and Dovecot clients if absent
       ansible.builtin.uri:
@@ -224,6 +227,7 @@
             introspection.token.claim: "true"
         status_code: [201, 409]
       loop: "{{ kc_aud_mappers.results }}"
+      no_log: true
       when: (item.json | selectattr('name', 'equalto', 'dovecot-audience') | list | length) == 0
 
     - name: Check if demo mail user exists in SongketMail realm

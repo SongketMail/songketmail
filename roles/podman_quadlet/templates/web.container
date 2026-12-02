@@ -10,6 +10,8 @@ Volume={{ storage_base_path }}/roundcube/config:/var/www/html/config:Z
 Volume={{ storage_base_path }}/roundcube/custom:/var/roundcube/config:ro,Z
 Volume={{ storage_base_path }}/roundcube/db:/var/www/html/db:Z
 Environment=TZ=UTC
+Environment=ROUNDCUBEMAIL_DB_TYPE=sqlite
+Environment=ROUNDCUBEMAIL_DB_DIR=/var/www/html/db
 Environment=ROUNDCUBEMAIL_DEFAULT_HOST=ssl://{{ cluster_prefix }}-dovecot
 Environment=ROUNDCUBEMAIL_DEFAULT_PORT=993
 Environment=ROUNDCUBEMAIL_SMTP_SERVER={{ cluster_prefix }}-postfix
