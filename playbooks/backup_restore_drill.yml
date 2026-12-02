@@ -1,0 +1,107 @@
+---
+# SongketMail Phase 1D Falsifiable Backup & Restore RPO/RTO Drill (< 15 min Kill Criterion)
+# Usage:
+#   NO_PROXY=127.0.0.1,localhost ansible-playbook -i inventory/hosts.yml playbooks/backup_restore_drill.yml --limit localhost \
+#     -e "cluster_prefix=skm_test storage_base_path=$HOME/var/srv/skm_test"
+
+- name: Execute SongketMail Backup & Restore RPO/RTO Drill (< 15 min Gate)
+  hosts: all
+  gather_facts: no
+  vars_files:
+    - ../group_vars/all.yml
+  vars:
+    rpo_max_seconds: 900
+
+  tasks:
+    - name: Capture drill start timestamp and unique sentinel token
+      ansible.builtin.shell: |
+        printf '%s|%s\n' "$(date +%s)" "skm-drill-$(date +%Y%m%d%H%M%S)"
+      register: drill_meta
+      changed_when: false
+
+    - name: Set drill facts
+      ansible.builtin.set_fact:
+        drill_start_epoch: "{{ drill_meta.stdout.split('|')[0] | int }}"
+        drill_sentinel: "{{ drill_meta.stdout.split('|')[1] }}"
+        drill_backup_dir: "{{ storage_base_path }}/backups/{{ drill_meta.stdout.split('|')[1] }}"
+
+    - name: Ensure drill backup directory exists with strict 0700 permissions
+      ansible.builtin.file:
+        path: "{{ drill_backup_dir }}"
+        state: directory
+        mode: '0700'
+
+    - name: Seed canary record in live PostgreSQL database
+      ansible.builtin.shell: |
+        set -euo pipefail
+        podman exec "{{ cluster_prefix }}-db" psql -U "{{ postgres_user }}" -d "{{ postgres_db }}" -v ON_ERROR_STOP=1 -c "
+          CREATE TABLE IF NOT EXISTS skm_rpo_drill_canary (
+            id SERIAL PRIMARY KEY,
+            sentinel TEXT NOT NULL,
+            created_at TIMESTAMPTZ DEFAULT now()
+          );
+          DELETE FROM skm_rpo_drill_canary;
+          INSERT INTO skm_rpo_drill_canary (sentinel) VALUES ('{{ drill_sentinel }}');
+        "
+      args:
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Dump live PostgreSQL database and snapshot critical TLS certs and mail configs
+      ansible.builtin.shell: |
+        set -euo pipefail
+        podman exec "{{ cluster_prefix }}-db" pg_dump -U "{{ postgres_user }}" -d "{{ postgres_db }}" --clean --if-exists | gzip -c > "{{ drill_backup_dir }}/maildb.sql.gz"
+        cp -a "{{ storage_base_path }}/postfix/config/main.cf" "{{ drill_backup_dir }}/main.cf"
+        cp -a "{{ storage_base_path }}/dovecot/config/dovecot.conf" "{{ drill_backup_dir }}/dovecot.conf"
+        if [ -f "{{ storage_base_path }}/smallstep/certs/root_ca.crt" ]; then
+          cp -a "{{ storage_base_path }}/smallstep/certs/root_ca.crt" "{{ drill_backup_dir }}/root_ca.crt"
+        fi
+        (cd "{{ drill_backup_dir }}" && sha256sum * > SHA256SUMS)
+      args:
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Simulate catastrophic database table loss (DROP canary table)
+      ansible.builtin.shell: |
+        set -euo pipefail
+        podman exec "{{ cluster_prefix }}-db" psql -U "{{ postgres_user }}" -d "{{ postgres_db }}" -v ON_ERROR_STOP=1 -c "DROP TABLE skm_rpo_drill_canary;"
+        REG="$(podman exec "{{ cluster_prefix }}-db" psql -U "{{ postgres_user }}" -d "{{ postgres_db }}" -tAc "SELECT COALESCE(to_regclass('public.skm_rpo_drill_canary')::text, 'DROPPED');")"
+        test "$REG" = "DROPPED"
+      args:
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Restore PostgreSQL database from compressed backup and verify SHA-256 artifact checksums
+      ansible.builtin.shell: |
+        set -euo pipefail
+        (cd "{{ drill_backup_dir }}" && sha256sum -c SHA256SUMS >/dev/null)
+        gunzip -c "{{ drill_backup_dir }}/maildb.sql.gz" | podman exec -i "{{ cluster_prefix }}-db" psql -U "{{ postgres_user }}" -d "{{ postgres_db }}" -v ON_ERROR_STOP=1 >/dev/null
+      args:
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Verify exact canary sentinel survived restore and clean up canary table
+      ansible.builtin.shell: |
+        set -euo pipefail
+        RESTORED="$(podman exec "{{ cluster_prefix }}-db" psql -U "{{ postgres_user }}" -d "{{ postgres_db }}" -tAc "SELECT sentinel FROM skm_rpo_drill_canary LIMIT 1;")"
+        test "$RESTORED" = "{{ drill_sentinel }}"
+        podman exec "{{ cluster_prefix }}-db" psql -U "{{ postgres_user }}" -d "{{ postgres_db }}" -c "DROP TABLE skm_rpo_drill_canary;" >/dev/null
+        echo "$RESTORED"
+      args:
+        executable: /bin/bash
+      register: restored_check
+      changed_when: true
+
+    - name: Measure total recovery duration and enforce < 15 minute RPO/RTO Kill Criterion
+      ansible.builtin.shell: |
+        echo $(( $(date +%s) - {{ drill_start_epoch }} ))
+      register: drill_elapsed
+      changed_when: false
+
+    - name: Assert RPO/RTO duration meets Council < 900s Kill Criterion
+      ansible.builtin.assert:
+        that:
+          - restored_check.stdout == drill_sentinel
+          - (drill_elapsed.stdout | int) < (rpo_max_seconds | int)
+        fail_msg: "Backup/Restore drill failed RPO/RTO gate (elapsed={{ drill_elapsed.stdout }}s, max={{ rpo_max_seconds }}s)."
+        success_msg: "Backup/Restore RPO/RTO Drill PASSED: sentinel={{ drill_sentinel }} restored cleanly in {{ drill_elapsed.stdout }}s (< {{ rpo_max_seconds }}s gate); backup artifacts in {{ drill_backup_dir }}."

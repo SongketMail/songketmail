@@ -4,6 +4,7 @@ _site/
 .sass-cache/
 .jekyll-cache/
 .jekyll-metadata
+Gemfile.lock
 asimp_run.log
 roles/ansible-hardening/
 roles/dev-sec.ssh-hardening/

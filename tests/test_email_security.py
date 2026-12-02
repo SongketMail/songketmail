@@ -104,7 +104,9 @@ def test_smallstep_quadlet_template():
     assert "smallstep/step-ca" in content
     pod_tpl = _read_file(os.path.join(QUADLET_DIR, "skm_service_pod.pod"))
     assert "NetworkAlias=ca.songketmail.internal" in pod_tpl
-    assert "Environment=DOCKER_STEPCA_INIT_ACME=acme" in content
+    assert "Environment=DOCKER_STEPCA_INIT_ACME=true" in content
+    assert "/home/step/certs:Z" in content
+    assert "/home/step/secrets:Z" in content
     assert "PublishPort=9000:9000" in pod_tpl
     assert "Pod={{ cluster_prefix }}_smallstep.pod" in content
 

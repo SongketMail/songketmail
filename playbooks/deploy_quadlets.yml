@@ -7,11 +7,16 @@
     - ../group_vars/all.yml
 
   tasks:
-    - name: Ensure persistent storage directories exist
+    - name: Ensure persistent storage parent directory exists with strict 0700 permissions
+      ansible.builtin.file:
+        path: "{{ storage_base_path }}"
+        state: directory
+        mode: '0700'
+
+    - name: Ensure persistent storage subdirectories exist (preserve daemon-owned subuid modes on re-run)
       ansible.builtin.file:
         path: "{{ storage_base_path }}/{{ item }}"
         state: directory
-        mode: '0700'
       loop: "{{ songketmail_storage_dirs }}"
 
     - name: Include podman_quadlet role

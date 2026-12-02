@@ -4,7 +4,7 @@ type: "task_tracker"
 title: "Active Task Tracker & Milestones"
 description: "Live milestone and remediation progress tracker for SongketMail single-node stabilisation and cluster readiness."
 resource: "file:///.agents/brain/task.md"
-timestamp: "2026-12-02T10:00:00+08:00"
+timestamp: "2026-12-02T10:30:00+08:00"
 topics: [dsom, task, brain, milestones, council, remediation, antigravity]
 status: stable
 ---
@@ -35,10 +35,11 @@ status: stable
 - [x] Create declarative `playbooks/bootstrap_gitops.yml` for SemaphoreUI + ARA integration.
 - [x] Verify all 5 Ops Quadlets live, ARA live playbook recording, widened `check_secrets.sh`, and `pytest` suite.
 
-### Phase 1D: End-to-End Mail Verification & Soak Gate (Next)
-- [ ] Run full single-node mail stack (`db`, `s3`, `smallstep`, `rspamd`, `postfix`, `dovecot`, `web`, `proxy`) with Smallstep cert issuance (`step-ca` ACME/provisioner) and zero self-signed certs.
-- [ ] Provision Gitea sovereign mirror + dual-remote push hooks and SemaphoreUI inventory/environment/task templates.
-- [ ] Execute 14-day soak test, backup/restore drill, and SMTP/IMAP/DKIM/DMARC/SPF verification before Phase 2 clustering.
+### Phase 1D: End-to-End Mail Verification, GitOps & RPO Gate (Completed on Workstation)
+- [x] Bring up and stabilise all **8/8 Mail Data Plane Quadlets** + **5/5 Ops Control Plane Quadlets** (`13/13` healthy) with per-daemon `UserNS=keep-id`, persistent `smallstep/secrets`, and verified Smallstep ACMEv2 TLS trust from BunkerWeb.
+- [x] Provision sovereign Gitea repository (`admin/songketmail.git`), SemaphoreUI project/repo/inventory/ARA environment/7 Task Templates, and prove live SemaphoreUI → Gitea → Ansible → ARA execution.
+- [x] Execute live `playbooks/backup_restore_drill.yml` achieving **8s RTO/RPO** (`<900s` Council Kill Criterion) and triage stale `Gemfile.lock` Dependabot alerts.
+- [ ] Run multi-day production host reboot soak test and 2-node VM template-portability check (`<30%` churn) before opting into Phase 2 clustering.
 
 ---
 

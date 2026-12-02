@@ -6,11 +6,16 @@ Requires=skm_ops_postgres.service
 [Container]
 ContainerName=skm-semaphore
 Image=docker.io/semaphoreui/semaphore:latest
+UserNS=keep-id:uid=1001,gid=1001
 Network=skm_ops_net.network
 NetworkAlias=skm-semaphore
 PublishPort=127.0.0.1:3000:3000
 Volume={{ ops_storage_base }}/semaphore:/var/lib/semaphore:Z
 Environment=TZ=UTC
+Environment=PYTHONPATH=/var/lib/semaphore/pylibs
+Environment=ANSIBLE_CALLBACK_PLUGINS=/var/lib/semaphore/pylibs/ara/plugins/callback
+Environment=ARA_API_CLIENT=http
+Environment=ARA_API_SERVER=http://skm-ara:8000
 Environment=SEMAPHORE_DB_DIALECT=postgres
 Environment=SEMAPHORE_DB_HOST=skm-ops-postgres
 Environment=SEMAPHORE_DB_PORT=5432

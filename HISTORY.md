@@ -4,12 +4,17 @@ type: "ledger"
 title: "SongketMail Project History"
 description: "High-level milestone history for the SongketMail infrastructure and DSOM alignment."
 topics: ["history", "ledger", "milestones", "dsom"]
-timestamp: "2026-12-02T10:00:00+08:00"
+timestamp: "2026-12-02T10:30:00+08:00"
 resource: "file:///HISTORY.md"
 status: stable
 ---
 
 # Project History
+
+## 2026-12-02 — Council Remediation Blueprint Phase 1D Verified (13/13 Quadlets, GitOps, RPO Drill)
+- Stabilised all **8/8 Mail Data Plane Per-Service Pods** alongside **5/5 Ops Control Plane Quadlets** (`13/13` UP & healthy) with per-daemon `UserNS=keep-id`, persistent `smallstep/secrets`, live Smallstep ACMEv2 verified over TLS from BunkerWeb, live SMTP 587 / fail-closed IMAP 143 / Rspamd / RustFS / Roundcube probes, and `aardvark-dns` across all 8 Pod aliases.
+- Wired sovereign Gitea (`admin/songketmail.git`), SemaphoreUI (`UserNS=keep-id:uid=1001,gid=1001`, `/var/lib/semaphore/pylibs` ARA client, 7 declarative Task Templates), and live ARA telemetry recording.
+- Passed live `playbooks/backup_restore_drill.yml` RPO/RTO gate in **8 seconds** (`<900s` Council Kill Criterion) and triaged stale `Gemfile.lock` Dependabot alerts.
 
 ## 2026-12-02 — Council Remediation Blueprint Phases 1A–1C Implemented
 - Eliminated hardcoded passwords from Git, widened `scripts/check_secrets.sh`, pinned `postgres:16-alpine` + `/var/lib/postgresql/data:Z`, added `Restart haproxy` handler, fixed `ansible.cfg` (`become = False` + `ara_default`), and restored `is_limited_environment: false`.

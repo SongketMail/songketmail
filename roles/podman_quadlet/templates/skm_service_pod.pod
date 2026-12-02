@@ -3,9 +3,18 @@ PodName={{ cluster_prefix }}_{{ item }}_pod
 Network={{ cluster_prefix }}_net.network
 # Explicit Pod-level NetworkAlias so aardvark-dns resolves service hostnames cleanly across per-service Pods
 NetworkAlias={{ cluster_prefix }}-{{ item }}
-# Namespace mapping with keep-id is mandatory at the Pod level to ensure
-# storage sovereignty and direct container-to-host UID/GID mapping
+# Namespace mapping with keep-id aligns container daemon UID/GID natively to host storage owner
+{% if item == 'proxy' %}
+UserNS=keep-id:uid=101,gid=101
+{% elif item == 's3' %}
+UserNS=keep-id:uid=10001,gid=10001
+{% elif item == 'rspamd' %}
+UserNS=keep-id:uid=11333,gid=11333
+{% elif item == 'smallstep' %}
+UserNS=keep-id:uid=1000,gid=1000
+{% elif item not in ['dovecot', 'web'] %}
 UserNS=keep-id:uid={{ songketmail_uid }},gid={{ songketmail_gid }}
+{% endif %}
 {% if item == 'proxy' %}
 PublishPort=8443:8443
 PublishPort=8443:8443/udp

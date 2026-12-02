@@ -1,27 +1,93 @@
 ---
-# Declarative Bootstrap for SemaphoreUI Project, Inventory, Environment (ARA), & Task Templates
+# Declarative Bootstrap for Sovereign Gitea Repo + SemaphoreUI Project, Repository, Inventory,
+# ARA Environment, and Lifecycle Task Templates
 # Usage:
-#   SKM_OPS_ADMIN_PASSWORD='<rotated-secret>' \
-#   ansible-playbook -i inventory/hosts.yml playbooks/bootstrap_gitops.yml --limit localhost
+#   SKM_OPS_ADMIN_PASSWORD="$(podman secret inspect --showsecret --format '{{.SecretData}}' skm_ops_admin_password)" \
+#   NO_PROXY=127.0.0.1,localhost ansible-playbook -i inventory/hosts.yml playbooks/bootstrap_gitops.yml --limit localhost
 
-- name: Bootstrap SemaphoreUI GitOps Project & ARA Integration
+- name: Bootstrap Sovereign Gitea & SemaphoreUI GitOps Control Plane
   hosts: localhost
   connection: local
   gather_facts: no
   vars:
+    gitea_url: "{{ lookup('env', 'GITEA_URL') | default('http://127.0.0.1:3001', true) }}"
     semaphore_url: "{{ lookup('env', 'SEMAPHORE_URL') | default('http://127.0.0.1:3000', true) }}"
-    semaphore_admin_user: "admin"
-    semaphore_admin_pass: "{{ lookup('env', 'SKM_OPS_ADMIN_PASSWORD') | default('', true) }}"
-    gitea_repo_url: "{{ lookup('env', 'GITEA_REPO_URL') | default('https://github.com/SongketMail/songketmail.git', true) }}"
+    ops_admin_user: "admin"
+    ops_admin_email: "admin@songketmail.internal"
+    ops_admin_pass: "{{ lookup('env', 'SKM_OPS_ADMIN_PASSWORD') | default('', true) }}"
+    gitea_repo_name: "songketmail"
+    gitea_internal_git_url: "{{ lookup('env', 'GITEA_REPO_URL') | default('http://skm-gitea:3000/admin/songketmail.git', true) }}"
     ara_api_server: "{{ lookup('env', 'ARA_API_SERVER') | default('http://skm-ara:8000', true) }}"
+    semaphore_templates:
+      - { name: "Verify Control Plane (ARA Smoke)", playbook: "playbooks/verify_control_plane.yml" }
+      - { name: "Deploy SongketMail Site", playbook: "site.yml" }
+      - { name: "Deploy Mail Quadlets", playbook: "playbooks/deploy_quadlets.yml" }
+      - { name: "Manage Mail Services", playbook: "playbooks/manage_services.yml" }
+      - { name: "Health Check & Recover", playbook: "playbooks/health_recover.yml" }
+      - { name: "Backup & Restore RPO Drill", playbook: "playbooks/backup_restore_drill.yml" }
+      - { name: "Clean Uninstall", playbook: "playbooks/uninstall.yml" }
 
   tasks:
-    - name: Ensure SemaphoreUI admin password is provided via environment or Vault
+    - name: Ensure Ops admin password is provided via environment or Vault
       ansible.builtin.assert:
         that:
-          - semaphore_admin_pass | length > 0
-        fail_msg: "Set SKM_OPS_ADMIN_PASSWORD via environment or Ansible Vault before bootstrapping SemaphoreUI."
+          - ops_admin_pass | length > 0
+        fail_msg: "Set SKM_OPS_ADMIN_PASSWORD via environment or Ansible Vault before bootstrapping GitOps."
 
+    # ------------------------------------------------------------------
+    # 1. Sovereign Gitea Headless Admin & Repository Bootstrap
+    # ------------------------------------------------------------------
+    - name: Ensure headless admin user exists in skm-gitea container
+      ansible.builtin.shell: |
+        set -euo pipefail
+        if podman exec skm-gitea su git -c "gitea admin user list" | awk 'NR>1 {print $2}' | grep -qx "{{ ops_admin_user }}"; then
+          exit 0
+        fi
+        podman exec -e GITEA_PASS="$SKM_OPS_ADMIN_PASSWORD" skm-gitea su git -c \
+          'gitea admin user create --username "{{ ops_admin_user }}" --password "$GITEA_PASS" --email "{{ ops_admin_email }}" --admin --must-change-password=false'
+        echo "created"
+      args:
+        executable: /bin/bash
+      environment:
+        SKM_OPS_ADMIN_PASSWORD: "{{ ops_admin_pass }}"
+      register: gitea_admin_rc
+      no_log: true
+      changed_when: "'created' in (gitea_admin_rc.stdout | default(''))"
+
+    - name: Check if sovereign songketmail repository exists in Gitea
+      ansible.builtin.uri:
+        url: "{{ gitea_url }}/api/v1/repos/{{ ops_admin_user }}/{{ gitea_repo_name }}"
+        method: GET
+        use_proxy: "{{ '127.0.0.1' not in gitea_url and 'localhost' not in gitea_url }}"
+        url_username: "{{ ops_admin_user }}"
+        url_password: "{{ ops_admin_pass }}"
+        force_basic_auth: yes
+        status_code: [200, 404]
+      register: gitea_repo_check
+      no_log: true
+
+    - name: Create sovereign songketmail repository in Gitea if absent
+      ansible.builtin.uri:
+        url: "{{ gitea_url }}/api/v1/user/repos"
+        method: POST
+        use_proxy: "{{ '127.0.0.1' not in gitea_url and 'localhost' not in gitea_url }}"
+        url_username: "{{ ops_admin_user }}"
+        url_password: "{{ ops_admin_pass }}"
+        force_basic_auth: yes
+        body_format: json
+        body:
+          name: "{{ gitea_repo_name }}"
+          description: "SongketMail Sovereign Mail Server Fabric (Dual-Remote Mirror)"
+          private: false
+          auto_init: false
+          default_branch: "main"
+        status_code: [201]
+      when: gitea_repo_check.status == 404
+      no_log: true
+
+    # ------------------------------------------------------------------
+    # 2. SemaphoreUI Project, Repository, Inventory, ARA Env & Templates
+    # ------------------------------------------------------------------
     - name: Authenticate to SemaphoreUI API
       ansible.builtin.uri:
         url: "{{ semaphore_url }}/api/auth/login"
@@ -29,8 +95,8 @@
         use_proxy: "{{ '127.0.0.1' not in semaphore_url and 'localhost' not in semaphore_url }}"
         body_format: json
         body:
-          auth: "{{ semaphore_admin_user }}"
-          password: "{{ semaphore_admin_pass }}"
+          auth: "{{ ops_admin_user }}"
+          password: "{{ ops_admin_pass }}"
         status_code: 204
       register: sem_login
       no_log: true
@@ -70,6 +136,145 @@
             else sem_created_project.json.id
           }}
 
-    - name: Report SemaphoreUI project readiness
+    - name: List existing SemaphoreUI project keys, repositories, inventories, environments, and templates
+      ansible.builtin.uri:
+        url: "{{ semaphore_url }}/api/project/{{ skm_project_id }}/{{ item }}"
+        method: GET
+        use_proxy: "{{ '127.0.0.1' not in semaphore_url and 'localhost' not in semaphore_url }}"
+        headers:
+          Cookie: "{{ sem_login.set_cookie }}"
+        return_content: yes
+      loop:
+        - keys
+        - repositories
+        - inventory
+        - environment
+        - templates
+      register: sem_resources
+
+    - name: Extract SemaphoreUI resource lists
+      ansible.builtin.set_fact:
+        sem_none_key_id: "{{ (sem_resources.results[0].json | selectattr('type', 'equalto', 'none') | map(attribute='id') | first) | int }}"
+        sem_existing_repos: "{{ sem_resources.results[1].json }}"
+        sem_existing_invs: "{{ sem_resources.results[2].json }}"
+        sem_existing_envs: "{{ sem_resources.results[3].json }}"
+        sem_existing_tpls: "{{ sem_resources.results[4].json }}"
+
+    - name: Create Sovereign Gitea Repository in SemaphoreUI if absent
+      ansible.builtin.uri:
+        url: "{{ semaphore_url }}/api/project/{{ skm_project_id }}/repositories"
+        method: POST
+        use_proxy: "{{ '127.0.0.1' not in semaphore_url and 'localhost' not in semaphore_url }}"
+        headers:
+          Cookie: "{{ sem_login.set_cookie }}"
+        body_format: json
+        body:
+          name: "SongketMail Sovereign Gitea"
+          project_id: "{{ skm_project_id | int }}"
+          git_url: "{{ gitea_internal_git_url }}"
+          git_branch: "main"
+          ssh_key_id: "{{ sem_none_key_id | int }}"
+        status_code: [200, 201]
+      register: sem_created_repo
+      when: (sem_existing_repos | selectattr('name', 'equalto', 'SongketMail Sovereign Gitea') | list | length) == 0
+
+    - name: Resolve SemaphoreUI Repository ID
+      ansible.builtin.set_fact:
+        skm_repo_id: >-
+          {{
+            (sem_existing_repos | selectattr('name', 'equalto', 'SongketMail Sovereign Gitea') | map(attribute='id') | first)
+            if (sem_existing_repos | selectattr('name', 'equalto', 'SongketMail Sovereign Gitea') | list | length) > 0
+            else sem_created_repo.json.id
+          }}
+
+    - name: Create SongketMail Inventory in SemaphoreUI if absent
+      ansible.builtin.uri:
+        url: "{{ semaphore_url }}/api/project/{{ skm_project_id }}/inventory"
+        method: POST
+        use_proxy: "{{ '127.0.0.1' not in semaphore_url and 'localhost' not in semaphore_url }}"
+        headers:
+          Cookie: "{{ sem_login.set_cookie }}"
+        body_format: json
+        body:
+          name: "SongketMail Hosts Inventory"
+          project_id: "{{ skm_project_id | int }}"
+          inventory: "inventory/hosts.yml"
+          type: "file"
+          ssh_key_id: "{{ sem_none_key_id | int }}"
+          repository_id: "{{ skm_repo_id | int }}"
+        status_code: [200, 201]
+      register: sem_created_inv
+      when: (sem_existing_invs | selectattr('name', 'equalto', 'SongketMail Hosts Inventory') | list | length) == 0
+
+    - name: Resolve SemaphoreUI Inventory ID
+      ansible.builtin.set_fact:
+        skm_inv_id: >-
+          {{
+            (sem_existing_invs | selectattr('name', 'equalto', 'SongketMail Hosts Inventory') | map(attribute='id') | first)
+            if (sem_existing_invs | selectattr('name', 'equalto', 'SongketMail Hosts Inventory') | list | length) > 0
+            else sem_created_inv.json.id
+          }}
+
+    - name: Create ARA Telemetry Variable Group (Environment) in SemaphoreUI if absent
+      ansible.builtin.uri:
+        url: "{{ semaphore_url }}/api/project/{{ skm_project_id }}/environment"
+        method: POST
+        use_proxy: "{{ '127.0.0.1' not in semaphore_url and 'localhost' not in semaphore_url }}"
+        headers:
+          Cookie: "{{ sem_login.set_cookie }}"
+        body_format: json
+        body:
+          name: "ARA Telemetry (skm-ara)"
+          project_id: "{{ skm_project_id | int }}"
+          json: "{}"
+          env: >-
+            {{
+              {
+                'ARA_API_CLIENT': 'http',
+                'ARA_API_SERVER': ara_api_server,
+                'PYTHONPATH': '/var/lib/semaphore/pylibs',
+                'ANSIBLE_CALLBACK_PLUGINS': '/var/lib/semaphore/pylibs/ara/plugins/callback',
+                'ANSIBLE_CALLBACKS_ENABLED': 'ara_default',
+                'NO_PROXY': '127.0.0.1,localhost,skm-ara,skm-gitea,skm-grafana,skm-semaphore'
+              } | to_json
+            }}
+        status_code: [200, 201]
+      register: sem_created_env
+      when: (sem_existing_envs | selectattr('name', 'equalto', 'ARA Telemetry (skm-ara)') | list | length) == 0
+
+    - name: Resolve SemaphoreUI Environment ID
+      ansible.builtin.set_fact:
+        skm_env_id: >-
+          {{
+            (sem_existing_envs | selectattr('name', 'equalto', 'ARA Telemetry (skm-ara)') | map(attribute='id') | first)
+            if (sem_existing_envs | selectattr('name', 'equalto', 'ARA Telemetry (skm-ara)') | list | length) > 0
+            else sem_created_env.json.id
+          }}
+
+    - name: Create SongketMail Lifecycle Task Templates in SemaphoreUI if absent
+      ansible.builtin.uri:
+        url: "{{ semaphore_url }}/api/project/{{ skm_project_id }}/templates"
+        method: POST
+        use_proxy: "{{ '127.0.0.1' not in semaphore_url and 'localhost' not in semaphore_url }}"
+        headers:
+          Cookie: "{{ sem_login.set_cookie }}"
+        body_format: json
+        body:
+          name: "{{ item.name }}"
+          project_id: "{{ skm_project_id | int }}"
+          playbook: "{{ item.playbook }}"
+          inventory_id: "{{ skm_inv_id | int }}"
+          repository_id: "{{ skm_repo_id | int }}"
+          environment_id: "{{ skm_env_id | int }}"
+          app: "ansible"
+          type: ""
+        status_code: [200, 201]
+      loop: "{{ semaphore_templates }}"
+      when: (sem_existing_tpls | selectattr('name', 'equalto', item.name) | list | length) == 0
+
+    - name: Report GitOps Control Plane readiness
       ansible.builtin.debug:
-        msg: "SemaphoreUI project 'SongketMail' ready (ID: {{ skm_project_id }}); ARA target: {{ ara_api_server }}; Git repo: {{ gitea_repo_url }}"
+        msg: >-
+          GitOps Ready: Gitea repo={{ gitea_internal_git_url }},
+          SemaphoreUI project={{ skm_project_id }}, repo={{ skm_repo_id }}, inv={{ skm_inv_id }}, env={{ skm_env_id }},
+          templates={{ semaphore_templates | length }}, ARA={{ ara_api_server }}.

@@ -1,0 +1,55 @@
+---
+# Read-only Control Plane Health Verification Playbook (designed for SemaphoreUI + ARA live telemetry)
+# Verifies Gitea, ARA, Grafana, and SemaphoreUI reachability across skm_ops_net or localhost.
+
+- name: Verify SongketMail Ops Control Plane Health
+  hosts: localhost
+  connection: local
+  gather_facts: no
+  vars:
+    gitea_url: "{{ lookup('env', 'SKM_GITEA_URL') | default('http://skm-gitea:3000', true) }}"
+    ara_url: "{{ lookup('env', 'ARA_API_SERVER') | default('http://skm-ara:8000', true) }}"
+    grafana_url: "{{ lookup('env', 'SKM_GRAFANA_URL') | default('http://skm-grafana:3000', true) }}"
+    semaphore_url: "{{ lookup('env', 'SEMAPHORE_URL') | default('http://skm-semaphore:3000', true) }}"
+
+  tasks:
+    - name: Verify Gitea API version endpoint
+      ansible.builtin.uri:
+        url: "{{ gitea_url }}/api/v1/version"
+        method: GET
+        use_proxy: false
+        return_content: yes
+      register: gitea_check
+
+    - name: Verify ARA REST API endpoint
+      ansible.builtin.uri:
+        url: "{{ ara_url }}/api/v1/"
+        method: GET
+        use_proxy: false
+        return_content: yes
+      register: ara_check
+
+    - name: Verify Grafana health endpoint
+      ansible.builtin.uri:
+        url: "{{ grafana_url }}/api/health"
+        method: GET
+        use_proxy: false
+        return_content: yes
+      register: grafana_check
+
+    - name: Verify SemaphoreUI ping endpoint
+      ansible.builtin.uri:
+        url: "{{ semaphore_url }}/api/ping"
+        method: GET
+        use_proxy: false
+        return_content: yes
+      register: semaphore_check
+
+    - name: Report Control Plane Verification Summary
+      ansible.builtin.debug:
+        msg: >-
+          Control Plane HEALTHY:
+          Gitea={{ gitea_check.json.version | default('ok') }},
+          Grafana={{ grafana_check.json.version | default('ok') }} (db={{ grafana_check.json.database | default('ok') }}),
+          Semaphore={{ semaphore_check.content | trim }},
+          ARA=HTTP {{ ara_check.status }}.

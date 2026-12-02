@@ -81,5 +81,6 @@ songketmail_storage_dirs:
   - "rspamd/data"
   - "smallstep/config"
   - "smallstep/certs"
+  - "smallstep/secrets"
   - "smallstep/config/certs"
   - "smallstep/data"

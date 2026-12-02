@@ -11,13 +11,13 @@
   ansible.builtin.template:
     src: main.cf.j2
     dest: "{{ storage_base_path }}/postfix/config/main.cf"
-    mode: '0640'
+    mode: '0644'
 
 - name: Pre-template baseline Dovecot dovecot.conf into sovereign host storage
   ansible.builtin.template:
     src: dovecot.conf.j2
     dest: "{{ storage_base_path }}/dovecot/config/dovecot.conf"
-    mode: '0640'
+    mode: '0644'
 
 - name: Deploy Cluster Network Quadlet definition
   ansible.builtin.template:
@@ -31,6 +31,7 @@
     dest: "{{ songketmail_home }}/.config/containers/systemd/{{ cluster_prefix }}_{{ item }}.pod"
     mode: '0644'
   loop: "{{ songketmail_services }}"
+  register: skm_pod_units
 
 - name: Ensure Podman secrets exist for PostgreSQL and RustFS (never silently regenerate existing secrets)
   ansible.builtin.shell: |
@@ -38,11 +39,13 @@
     SECRET_NAME="{{ item.name }}"
     SECRET_VAL="{{ item.value }}"
     if [ -n "$SECRET_VAL" ]; then
-      printf '%s' "$SECRET_VAL" | podman secret create --replace "$SECRET_NAME" -
+      printf '%s' "$SECRET_VAL" | podman secret create --replace "$SECRET_NAME" - >/dev/null
+      echo "changed"
     elif podman secret exists "$SECRET_NAME"; then
       exit 0
     elif [ "{{ auto_generate_secrets | default(false) | bool | lower }}" = "true" ]; then
-      openssl rand -base64 32 | tr -d '\n' | podman secret create "$SECRET_NAME" -
+      openssl rand -base64 24 | tr -d '\n/+=' | podman secret create "$SECRET_NAME" - >/dev/null
+      echo "changed"
     else
       echo "ERROR: Podman secret $SECRET_NAME is missing and no Vault/env value was provided (pass env var or -e auto_generate_secrets=true)." >&2
       exit 1
@@ -54,8 +57,9 @@
     - { name: "{{ cluster_prefix }}_rustfs_secret_key", value: "{{ rustfs_secret_key }}" }
   environment:
     XDG_RUNTIME_DIR: "/run/user/{{ songketmail_uid }}"
+  register: skm_secret_result
   no_log: true
-  changed_when: true
+  changed_when: "'changed' in (skm_secret_result.stdout | default(''))"
   when: not (is_limited_environment | default(false) | bool)
 
 - name: Deploy Container Quadlet definitions for each SongketMail service
@@ -64,23 +68,41 @@
     dest: "{{ songketmail_home }}/.config/containers/systemd/{{ cluster_prefix }}_{{ item }}.container"
     mode: '0644'
   loop: "{{ songketmail_services }}"
+  register: skm_container_units
 
 - name: Manage rootless systemd services with user session environment
+  vars:
+    changed_pods: "{{ skm_pod_units.results | default([]) | selectattr('changed') | map(attribute='item') | list }}"
+    changed_containers: "{{ skm_container_units.results | default([]) | selectattr('changed') | map(attribute='item') | list }}"
   block:
     - name: Force systemd daemon-reload for rootless user session
       ansible.builtin.systemd_service:
         daemon_reload: yes
         scope: user
 
-    - name: Ensure Per-Service Pod systemd services are enabled and running
+    - name: Check if cluster Podman network physically exists
+      ansible.builtin.shell: |
+        podman network exists "{{ podman_network_name }}"
+      register: skm_net_exists
+      failed_when: false
+      changed_when: false
+
+    - name: Reconcile Cluster Network systemd unit if network is absent
+      ansible.builtin.systemd_service:
+        name: "{{ cluster_prefix }}_net-network.service"
+        state: restarted
+        scope: user
+      when: skm_net_exists.rc != 0
+
+    - name: Ensure Per-Service Pod systemd services are enabled and running (restart Pod when Pod or Container unit changes)
       ansible.builtin.systemd_service:
         name: "{{ cluster_prefix }}_{{ item }}-pod.service"
-        state: started
+        state: "{{ 'restarted' if (item in changed_pods or item in changed_containers) else 'started' }}"
         enabled: yes
         scope: user
       loop: "{{ songketmail_services }}"
 
-    - name: Ensure Container systemd services are enabled and running
+    - name: Ensure Container systemd services are enabled and running (never restart Pod-bound container unit directly)
       ansible.builtin.systemd_service:
         name: "{{ cluster_prefix }}_{{ item }}.service"
         state: started

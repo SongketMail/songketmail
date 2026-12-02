@@ -4,7 +4,7 @@ type: "ledger"
 title: "SongketMail Changelog"
 description: "Chronological record of notable changes to the SongketMail deployment fabric."
 topics: ["changelog", "ledger", "releases", "dsom"]
-timestamp: "2026-12-02T10:00:00+08:00"
+timestamp: "2026-12-02T10:30:00+08:00"
 resource: "file:///CHANGELOG.md"
 status: stable
 ---
@@ -16,6 +16,11 @@ All notable changes to SongketMail are documented in this file.
 ## [Unreleased]
 
 ### Added
+- Completed **Phase 1D (Full Single-Node Mail Bring-Up, GitOps Wiring & Falsifiable Proof Drills)**:
+  - **13/13 Rootless Quadlets Healthy (8 Mail + 5 Ops)**: Aligned per-daemon `UserNS=keep-id` mappings in `roles/podman_quadlet/templates/skm_service_pod.pod` (`proxy=101:101`, `s3=10001:10001`, `rspamd=11333:11333`, `smallstep=1000:1000`), mounted persistent `smallstep/secrets:/home/step/secrets:Z`, fixed `DOCKER_STEPCA_INIT_ACME=true` + quoted `DOCKER_STEPCA_INIT_NAME`, fixed Pod-bound restart semantics in `roles/podman_quadlet/tasks/main.yml` and network unit teardown in `playbooks/uninstall.yml`, and made `deploy_quadlets.yml` idempotent across daemon-owned subuid subdirectories.
+  - **Sovereign Gitea + SemaphoreUI + ARA Live Pipeline**: Expanded `playbooks/bootstrap_gitops.yml` to bootstrap headless Gitea admin + `songketmail` repo, SemaphoreUI repository (`http://skm-gitea:3000/admin/songketmail.git`), inventory, ARA environment (`/var/lib/semaphore/pylibs` with `UserNS=keep-id:uid=1001,gid=1001`), and 7 lifecycle Task Templates including `playbooks/verify_control_plane.yml`.
+  - **Live E2E & RPO/RTO Restore Drill (`<15 min` Kill Criterion)**: Added `playbooks/backup_restore_drill.yml` (verified live: canary seed → `pg_dump` + cert/config SHA-256 snapshot → simulated `DROP TABLE` → full restore & checksum verification in **8s**, well under the 900s gate).
+  - **Dependabot Triage**: Untracked stale `Gemfile.lock` (unused by static `deploy-pages.yml` workflow) and added it to `.gitignore` while preserving `Gemfile` and `docs/Gemfile`.
 - Implemented **Phases 1A–1C** of the 19-Member Council Remediation Blueprint (`docs/reference/SONGKETMAIL-ARCHITECTURE-AUDIT-REMEDIATION-PLAN.md`):
   - **Phase 1A (Critical Fixes & Hygiene)**: Eliminated hardcoded passwords from `group_vars/all.yml`, widened `scripts/check_secrets.sh` to YAML/INI/Quadlet secret patterns, restored `postgres:16-alpine` paired with `/var/lib/postgresql/data:Z` in `db.container`, added `roles/host_prepare/handlers/main.yml` (`Restart haproxy`), declared `ansible.posix` and `community.general` in `playbooks/requirements.yml`, set `become = False` in `ansible.cfg` with `ara_default` callback, and restored `is_limited_environment: false`.
   - **Phase 1B (Runtime & TLS Hardening)**: Mounted `smallstep/certs` into `smallstep.container` and `proxy.container`, added explicit `NetworkAlias={{ cluster_prefix }}-{{ item }}` on per-service Pods (`skm_service_pod.pod`), fixed BunkerWeb upstream (`web:80`) and clean TLS mail streams (`465`/`587`/`993`) with `GENERATE_SELF_SIGNED_SSL=no`, switched `s3.container` to `podman secret` (`Secret={{ cluster_prefix }}_rustfs_secret_key`), pre-templated `main.cf.j2` and `dovecot.conf.j2` without clobbering `/etc/postfix` or overriding `boky/postfix` entrypoint, and added `HealthStartPeriod=60s` on `rspamd.container`.

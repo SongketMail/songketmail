@@ -5,7 +5,7 @@ title: "SongketMail Architecture Audit & Cluster-Readiness Remediation Blueprint
 description: "File-by-file engineering remediation plan implementing the 19-member Council verdict across Podman Quadlets, Ansible/SemaphoreUI/ARA, Gitea GitOps, Smallstep TLS, and multi-node clustering."
 topics: ["architecture", "remediation", "podman", "ansible", "tls"]
 resource: "file:///docs/reference/SONGKETMAIL-ARCHITECTURE-AUDIT-REMEDIATION-PLAN.md"
-timestamp: "2026-12-02T09:12:00+08:00"
+timestamp: "2026-12-02T10:30:00+08:00"
 status: stable
 ---
 
@@ -135,31 +135,31 @@ ARA_API_CA_CERT=/var/srv/songketmail/smallstep/certs/root_ca.crt
 
 ## 4. Phased Implementation & Cluster-Readiness Gates
 
-### Phase 1A — Critical Fixes & Secret Hygiene (Target: by Wed 2026-12-09)
-- [ ] Rotate all 3 leaked passwords (`postgres_password`, `RUSTFS_SECRET_KEY`, `ops_db_password`); move into `podman secret` + Ansible Vault.
-- [ ] Extend `scripts/check_secrets.sh` to detect hardcoded YAML/INI/Quadlet passwords.
-- [ ] Fix `db.container` (`postgres:16-alpine` + `/var/lib/postgresql/data:Z` or pinned `postgres:18-alpine` + `/var/lib/postgresql:Z`).
-- [ ] Create `roles/host_prepare/handlers/main.yml` (`Restart haproxy`).
-- [ ] Update `playbooks/requirements.yml` with `ansible.posix` and `community.general`.
-- [ ] Set `become = False` in `ansible.cfg` (scope `become: yes` per rootful play/task) and default `is_limited_environment: false`.
+### Phase 1A — Critical Fixes & Secret Hygiene (Completed 2026-12-02)
+- [x] Rotate all 3 leaked passwords (`postgres_password`, `RUSTFS_SECRET_KEY`, `ops_db_password`); move into `podman secret` + Ansible Vault.
+- [x] Extend `scripts/check_secrets.sh` to detect hardcoded YAML/INI/Quadlet passwords.
+- [x] Fix `db.container` (`postgres:16-alpine` + `/var/lib/postgresql/data:Z`).
+- [x] Create `roles/host_prepare/handlers/main.yml` (`Restart haproxy`).
+- [x] Update `playbooks/requirements.yml` with `ansible.posix` and `community.general`.
+- [x] Set `become = False` in `ansible.cfg` (scope `become: yes` per rootful play/task) and default `is_limited_environment: false`.
 
-### Phase 1B — Mail Quadlets, Configs & End-to-End Smallstep TLS (Target: by Wed 2026-12-09)
-- [ ] Mount `/home/step/certs` in `smallstep.container`; remove `GENERATE_SELF_SIGNED_SSL=yes` in `proxy.container`.
-- [ ] Add `NetworkAlias=` on every per-service Pod in `skm_service_pod.pod`; fix `proxy -> web:80`; stop overriding `boky/postfix` entrypoint; terminate PROXY v2 cleanly at one layer.
-- [ ] Pre-template `/etc/postfix` (`main.cf`, `master.cf`) and `/etc/dovecot` (`dovecot.conf`) via Ansible before starting services.
-- [ ] Add `HealthStartPeriod=60s` to `rspamd.container` to stop cold-start restart loops.
-- [ ] Enforce `sslmode=verify-full` on Postgres and TLS on internal `web`/JMAP/S3 hops.
+### Phase 1B — Mail Quadlets, Configs & End-to-End Smallstep TLS (Completed 2026-12-02)
+- [x] Mount `/home/step/certs` and `/home/step/secrets` in `smallstep.container`, set `DOCKER_STEPCA_INIT_ACME=true`; remove `GENERATE_SELF_SIGNED_SSL=yes` in `proxy.container`.
+- [x] Add `NetworkAlias=` and per-daemon `UserNS=keep-id` on per-service Pods in `skm_service_pod.pod`; fix `proxy -> web:80`; stop overriding `boky/postfix` entrypoint; terminate PROXY v2 cleanly at one layer.
+- [x] Pre-template baseline `main.cf` and fail-closed `dovecot.conf` via Ansible before starting services.
+- [x] Add `HealthStartPeriod=60s` to `rspamd.container` to stop cold-start restart loops.
+- [ ] Enforce `sslmode=verify-full` on Postgres and TLS on internal `web`/JMAP/S3 hops (Phase 1D+ follow-up once Smallstep leaf cert issuance cron/systemd timer is wired).
 
-### Phase 1C — Quadletised Ops Stack, SemaphoreUI, ARA & Gitea Mirror (Target: by Wed 2026-12-09)
-- [ ] Convert `playbooks/deploy_ops_stack.yml` to rootless systemd Quadlets (`skm_ops_postgres`, `skm_ops_gitea`, `skm_ops_semaphore`, `skm_ops_ara`, `skm_ops_grafana`) with `loginctl enable-linger`.
-- [ ] Expose all Ops UIs/APIs over Smallstep HTTPS (`git.`, `semaphore.`, `ara.`, `monitor.songketmail.internal`).
-- [ ] Enable `ara_default` in `ansible.cfg`; declaratively provision SemaphoreUI project, inventory, Vault, and Task Templates for `site.yml`, `deploy_quadlets.yml`, `manage_services.yml`, `health_recover.yml`, and `uninstall.yml`.
-- [ ] Configure Gitea ↔ GitHub dual-remote mirror over TLS; triage the 12 Dependabot alerts in `Gemfile.lock`; index `songketmail` in local QMD RAG.
+### Phase 1C — Quadletised Ops Stack, SemaphoreUI, ARA & Gitea Mirror (Completed 2026-12-02)
+- [x] Convert `playbooks/deploy_ops_stack.yml` to rootless systemd Quadlets (`skm_ops_postgres`, `skm_ops_gitea`, `skm_ops_semaphore`, `skm_ops_ara`, `skm_ops_grafana`) with `loginctl enable-linger`.
+- [ ] Expose all Ops UIs/APIs over Smallstep HTTPS (`git.`, `semaphore.`, `ara.`, `monitor.songketmail.internal`) via host HAProxy/BunkerWeb.
+- [x] Enable `ara_default` in `ansible.cfg`; declaratively provision SemaphoreUI project, Gitea repository, inventory, ARA environment, and 7 Task Templates (`playbooks/bootstrap_gitops.yml`).
+- [x] Configure sovereign Gitea dual-remote push (`gitea` + `origin`); triage the 12 Dependabot alerts by untracking stale `Gemfile.lock`.
 
 ### Phase 1D — Falsifiable Proof Drills (Kill Criteria Gates)
-- [ ] **Wed 2026-12-09**: Full SemaphoreUI deploy (logged in ARA) + host reboot survival (8/8 mail + 5/5 Ops Quadlets healthy) + live unmocked SMTP→Rspamd→Dovecot→S3→IMAP check.
-- [ ] **Wed 2026-12-16**: Simulated single-node disk/DB-loss restore drill achieving **`<15 min` RPO**.
-- [ ] **Wed 2026-12-23**: Two-node VM template-portability check (`<30%` Quadlet churn).
+- [x] **2026-12-02 (Workstation Gate)**: All 13/13 rootless Quadlets (8 Mail + 5 Ops) UP & `(healthy)`, verified Smallstep ACMEv2 TLS trust from BunkerWeb, live SMTP 587 / fail-closed IMAP 143 / Rspamd / RustFS / Roundcube probes, and live SemaphoreUI → Gitea → Ansible → ARA execution.
+- [x] **2026-12-02 (RPO/RTO Gate)**: Live simulated DB table-loss backup & restore drill (`playbooks/backup_restore_drill.yml`) passed in **8 seconds** (`<15 min` / `<900s` Kill Criterion).
+- [ ] **Wed 2026-12-09 / Wed 2026-12-23**: Physical/VM host reboot survival check & two-node VM template-portability check (`<30%` Quadlet churn) prior to Phase 2 clustering.
 
 ### Phase 2 — Opt-In Multi-Node Cluster Scale-Out (Target Review: Mon 2027-01-04 / Mon 2027-02-01)
 Only after Phase 1D passes all Kill Criteria:

@@ -8,12 +8,13 @@ Image=docker.io/smallstep/step-ca:{{ smallstep_image_tag }}
 Pod={{ cluster_prefix }}_smallstep.pod
 Volume={{ storage_base_path }}/smallstep/config:/home/step/config:Z
 Volume={{ storage_base_path }}/smallstep/certs:/home/step/certs:Z
+Volume={{ storage_base_path }}/smallstep/secrets:/home/step/secrets:Z
 Volume={{ storage_base_path }}/smallstep/data:/home/step/db:Z
 Environment=TZ=UTC
-Environment=DOCKER_STEPCA_INIT_NAME=SongketMail Private CA
+Environment="DOCKER_STEPCA_INIT_NAME=SongketMail Private CA"
 Environment=DOCKER_STEPCA_INIT_DNS_NAMES=localhost,ca.songketmail.internal
 Environment=DOCKER_STEPCA_INIT_PROVISIONER_NAME=admin@songketmail.internal
-Environment=DOCKER_STEPCA_INIT_ACME=acme
+Environment=DOCKER_STEPCA_INIT_ACME=true
 Label=fabric_cluster={{ cluster_prefix }}
 Label=service_type=smallstep
 
