@@ -40,6 +40,16 @@
   changed_when: "'changed' in (skm_secret_result.stdout | default(''))"
   when: not (is_limited_environment | default(false) | bool)
 
+- name: Display Podman secret retrieval instructions when secrets are created or updated
+  ansible.builtin.debug:
+    msg: >-
+      Podman secrets provisioned for cluster '{{ cluster_prefix }}' (values are not logged).
+      Retrieve Keycloak admin password with:
+      podman secret inspect --showsecret --format '{{ "{{.SecretData}}" }}' {{ cluster_prefix }}_keycloak_admin_password
+  when:
+    - not (is_limited_environment | default(false) | bool)
+    - skm_secret_result is changed
+
 - name: Read Dovecot Keycloak OAuth2 client secret from Podman secret store (runtime only)
   ansible.builtin.shell: |
     podman secret inspect --showsecret --format '{{ "{{.SecretData}}" }}' "{{ cluster_prefix }}_keycloak_dovecot_secret"

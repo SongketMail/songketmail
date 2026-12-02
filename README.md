@@ -25,13 +25,13 @@ Instead of legacy docker-compose or ad-hoc run scripts, this baseline utilizes *
 - Clean separation of concern with declarative `.container`, `.pod`, and `.network` configuration files.
 
 ### 2. Node-Isolated Storage & Sovereignty
-To maximize host I/O throughput and maintain clear storage structures, volume mounts point to node-isolated paths under:
+To maximize host I/O throughput and maintain clear storage structures, volume mounts point to node-isolated paths under `storage_base_path` (default `/var/srv/songketmail`, or `~/var/srv/skm_test` in workstation testing):
 
 ```text
-/opt/songketmail/{{ service_name }}/{{ inventory_hostname }}/data
+/var/srv/songketmail/<service_subdir>/
 ```
 
-For example, the SMTP/IMAP data for `node1.songketmail.internal` maps exactly to `/opt/songketmail/emailserver/node1.songketmail.internal/data`.
+For example, the Postfix mail spool maps to `/var/srv/songketmail/postfix/spool` and Dovecot indexes map to `/var/srv/songketmail/dovecot/indexes`.
 
 > ⚠️ **The Rootless UID Mapping Problem**:
 > In a default rootless Podman environment without user namespace configurations, Podman re-maps host UIDs (e.g., mapping internal UID 2001 to an arbitrary high-range host UID like 101000). This renders the hard disk data directory ownership on the host as `nobody:nogroup`, preventing standard non-sudo administrative rituals, backups, cleanup, or auditing.
@@ -139,13 +139,31 @@ ansible-playbook -i inventory/hosts.ini site.yml
 Since **Storage Sovereignty** is maintained via `keep-id`, you can perform data maintenance (backups, logs inspection, configuration updates) directly under the host mount directory as the `songketmail` user without needing root privileges:
 
 ```bash
-# View Postfix logs or mail queues
-ls -lh /opt/songketmail/emailserver/node1.songketmail.internal/data/
+# View Postfix mail queues or Dovecot indexes
+ls -lh /var/srv/songketmail/postfix/spool/
 
-# Verify running rootless systemd services as the user
-systemctl --user status skm_fabric_emailserver
-systemctl --user status skm_fabric_pod-pod
+# Verify running rootless systemd per-service Pods as the user
+systemctl --user status skm_fabric_postfix-pod.service
+systemctl --user status skm_fabric_dovecot-pod.service
+systemctl --user status skm_fabric_keycloak-pod.service
+systemctl --user status skm_fabric_proxy-pod.service
 ```
+
+### Retrieving Generated Admin & Service Secrets
+When `auto_generate_secrets=true` is used (or when `postgres_password` / `keycloak_admin_password` are left empty in `group_vars/all.yml`), `podman_quadlet` generates random credentials directly into the rootless Podman secret store without printing them to stdout. Inspect them on demand with:
+
+{% raw %}
+```bash
+# List all active Podman secrets
+podman secret ls
+
+# Retrieve the Keycloak Admin Console password (username: admin)
+podman secret inspect --showsecret --format '{{.SecretData}}' skm_fabric_keycloak_admin_password
+
+# Retrieve the demo mail user password (demo@songketmail.internal)
+podman secret inspect --showsecret --format '{{.SecretData}}' skm_fabric_demo_mail_password
+```
+{% endraw %}
 
 ## 📚 Governance, Multi-Tenant & Ledger
 - **Multi-Tenant Podman Grouping**: [docs/podman-namespace-deployment.md](file:///docs/podman-namespace-deployment.md)
@@ -154,5 +172,5 @@ systemctl --user status skm_fabric_pod-pod
 - **Quadlet Hardening**: Podman secrets, `DropCapability=ALL`, `HealthCmd=` healthchecks, `AutoUpdate=registry`, and `LogDriver=journald`.
 
 ---
-*Deep State of Mind (DSOM) For My AI Protocol | Harisfazillah Jamel (LinuxMalaysia) | 2026-12-01*
+*Deep State of Mind (DSOM) For My AI Protocol | Harisfazillah Jamel (LinuxMalaysia) | 2026-12-02*
 *Standard: UK English | DBP-standard Bahasa Melayu Malaysia (Piawai) | GNU General Public License v3.0*
