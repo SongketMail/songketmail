@@ -170,6 +170,11 @@
         - { name: "{{ cluster_prefix }}_db-pod.service", state: "{{ 'restarted' if ('db' in changed_pods or 'db' in changed_containers) else 'started' }}" }
         - { name: "{{ cluster_prefix }}_db.service", state: "started" }
 
+    - name: Clear stale BunkerWeb cached configs when proxy Quadlet changes
+      ansible.builtin.shell: |
+        rm -rf "{{ storage_base_path }}/bunkerweb/data/"*
+      when: "'proxy' in changed_containers or 'proxy' in changed_pods"
+
     - name: Wait for cluster PostgreSQL to accept connections (up to 90s for first-time initdb)
       ansible.builtin.shell: |
         for i in $(seq 1 90); do
