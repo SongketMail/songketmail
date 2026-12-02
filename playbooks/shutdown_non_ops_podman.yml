@@ -1,0 +1,283 @@
+---
+# Gracefully shut down all non-protected rootless Podman Quadlets & containers
+# while strictly keeping Gitea, SemaphoreUI, ARA, and their required PostgreSQL
+# backing database (skm-ops-postgres) UP and healthy.
+#
+# Designed to execute from SemaphoreUI (over SSH to host.containers.internal)
+# and be monitored end-to-end in ARA (http://127.0.0.1:8000 / http://skm-ara:8000).
+#
+# Usage (SemaphoreUI):
+#   Run Template "Shutdown Non-Ops Podman Services" against
+#   Inventory "SongketMail Local Host (SSH)" with Environment "ARA Telemetry (skm-ara)".
+#
+# Usage (Direct CLI):
+#   NO_PROXY=127.0.0.1,localhost ansible-playbook -i inventory/hosts.yml \
+#     playbooks/shutdown_non_ops_podman.yml --limit localhost
+
+- name: Gracefully Shut Down Non-Ops Podman Services (Keep Gitea, SemaphoreUI & ARA)
+  hosts: all
+  gather_facts: no
+  vars:
+    is_limited_environment: false
+    # Protected Ops Control Plane containers that MUST NEVER be shut down.
+    # skm-ops-postgres is mandatory because skm-gitea, skm-semaphore, and skm-ara
+    # declare Requires=skm_ops_postgres.service and persist state in PostgreSQL.
+    protected_containers:
+      - skm-ops-postgres
+      - skm-gitea
+      - skm-semaphore
+      - skm-ara
+    protected_systemd_units:
+      - skm_ops_postgres.service
+      - skm_ops_gitea.service
+      - skm_ops_semaphore.service
+      - skm_ops_ara.service
+      - skm_ops_net-network.service
+    # Clean reverse-dependency order for Mail Data Plane per-service Pods:
+    # stop ingress and frontends first, Keycloak before PostgreSQL, Mail DB last.
+    mail_shutdown_order:
+      - proxy
+      - web
+      - postfix
+      - dovecot
+      - rspamd
+      - keycloak
+      - s3
+      - smallstep
+      - db
+    podman_stop_timeout: 30
+    gitea_health_url: "http://127.0.0.1:3001/api/v1/version"
+    semaphore_health_url: "http://127.0.0.1:3000/api/ping"
+    ara_health_url: "http://127.0.0.1:8000/api/v1/"
+
+  tasks:
+    - name: Resolve target rootless user UID
+      ansible.builtin.command: id -u
+      register: target_uid_cmd
+      changed_when: false
+
+    - name: Set rootless systemd session environment facts
+      ansible.builtin.set_fact:
+        target_user_uid: "{{ target_uid_cmd.stdout | trim }}"
+        user_systemd_env:
+          XDG_RUNTIME_DIR: "/run/user/{{ target_uid_cmd.stdout | trim }}"
+          DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ target_uid_cmd.stdout | trim }}/bus"
+
+    - name: Snapshot running Podman containers before shutdown
+      ansible.builtin.command:
+        argv:
+          - podman
+          - ps
+          - --format
+          - "{% raw %}{{.Names}}|{{.Status}}{% endraw %}"
+      environment: "{{ user_systemd_env }}"
+      register: pre_podman_ps
+      changed_when: false
+      when: not (is_limited_environment | default(false) | bool)
+
+    - name: Record pre-shutdown container names
+      ansible.builtin.set_fact:
+        pre_running_names: "{{ pre_podman_ps.stdout_lines | default([]) | map('split', '|') | map('first') | list }}"
+      when: not (is_limited_environment | default(false) | bool)
+
+    - name: Discover active non-protected Quadlet Pod units in reverse dependency order
+      ansible.builtin.shell: |
+        set -euo pipefail
+        GEN_DIR="/run/user/{{ target_user_uid }}/systemd/generator"
+        [ -d "$GEN_DIR" ] || exit 0
+        ACTIVE_PODS="$(systemctl --user list-units --type=service --state=active,activating,reloading --no-legend --no-pager \
+          | awk '{print $1}' | grep -E -- '-pod\.service$' || true)"
+        [ -n "$ACTIVE_PODS" ] || exit 0
+        ORDERED=""
+        for svc in {{ mail_shutdown_order | join(' ') }}; do
+          while IFS= read -r unit; do
+            [ -n "$unit" ] || continue
+            case "$unit" in
+              *"_${svc}-pod.service")
+                echo "$unit"
+                ORDERED="${ORDERED} ${unit} "
+                ;;
+            esac
+          done <<< "$ACTIVE_PODS"
+        done
+        while IFS= read -r unit; do
+          [ -n "$unit" ] || continue
+          case "$ORDERED" in
+            *" ${unit} "*) continue ;;
+          esac
+          echo "$unit"
+        done <<< "$ACTIVE_PODS"
+      args:
+        executable: /bin/bash
+      environment: "{{ user_systemd_env }}"
+      register: discovered_pod_units
+      changed_when: false
+      when: not (is_limited_environment | default(false) | bool)
+
+    - name: Compute filtered non-protected Pod units to stop
+      ansible.builtin.set_fact:
+        pod_units_to_stop: "{{ (discovered_pod_units.stdout_lines | default([])) | difference(protected_systemd_units) | unique }}"
+      when: not (is_limited_environment | default(false) | bool)
+
+    - name: Guardrail — ensure no protected systemd unit is targeted for Pod shutdown
+      ansible.builtin.assert:
+        that:
+          - (pod_units_to_stop | intersect(protected_systemd_units) | length) == 0
+        fail_msg: "ABORT: Protected Ops Control Plane unit appeared in pod_units_to_stop."
+      when: not (is_limited_environment | default(false) | bool)
+
+    - name: Gracefully stop non-protected Pod Quadlet units in reverse dependency order
+      ansible.builtin.systemd_service:
+        name: "{{ item }}"
+        state: stopped
+        scope: user
+      loop: "{{ pod_units_to_stop }}"
+      environment: "{{ user_systemd_env }}"
+      when:
+        - not (is_limited_environment | default(false) | bool)
+        - pod_units_to_stop | length > 0
+
+    - name: Discover remaining active non-protected standalone Quadlet service units (e.g. Grafana)
+      ansible.builtin.shell: |
+        set -euo pipefail
+        GEN_DIR="/run/user/{{ target_user_uid }}/systemd/generator"
+        [ -d "$GEN_DIR" ] || exit 0
+        for f in "$GEN_DIR"/*.service; do
+          [ -e "$f" ] || continue
+          unit="$(basename "$f")"
+          case "$unit" in
+            *-network.service|*-pod.service) continue ;;
+          esac
+          if systemctl --user is-active --quiet "$unit"; then
+            echo "$unit"
+          fi
+        done
+      args:
+        executable: /bin/bash
+      environment: "{{ user_systemd_env }}"
+      register: discovered_standalone_units
+      changed_when: false
+      when: not (is_limited_environment | default(false) | bool)
+
+    - name: Compute filtered standalone Quadlet units to stop
+      ansible.builtin.set_fact:
+        standalone_units_to_stop: "{{ (discovered_standalone_units.stdout_lines | default([])) | difference(protected_systemd_units) | unique }}"
+      when: not (is_limited_environment | default(false) | bool)
+
+    - name: Guardrail — ensure no protected Ops Control Plane unit is targeted for standalone shutdown
+      ansible.builtin.assert:
+        that:
+          - (standalone_units_to_stop | intersect(protected_systemd_units) | length) == 0
+        fail_msg: "ABORT: Protected Ops Control Plane unit appeared in standalone_units_to_stop."
+      when: not (is_limited_environment | default(false) | bool)
+
+    - name: Gracefully stop remaining non-protected standalone Quadlet services
+      ansible.builtin.systemd_service:
+        name: "{{ item }}"
+        state: stopped
+        scope: user
+      loop: "{{ standalone_units_to_stop }}"
+      environment: "{{ user_systemd_env }}"
+      when:
+        - not (is_limited_environment | default(false) | bool)
+        - standalone_units_to_stop | length > 0
+
+    - name: Detect any remaining non-Quadlet running Podman containers outside protected set
+      ansible.builtin.command:
+        argv:
+          - podman
+          - ps
+          - --format
+          - "{% raw %}{{.Names}}{% endraw %}"
+      environment: "{{ user_systemd_env }}"
+      register: mid_podman_ps
+      changed_when: false
+      when: not (is_limited_environment | default(false) | bool)
+
+    - name: Compute remaining non-protected containers to stop gracefully
+      ansible.builtin.set_fact:
+        stray_containers_to_stop: "{{ (mid_podman_ps.stdout_lines | default([])) | difference(protected_containers) | unique }}"
+      when: not (is_limited_environment | default(false) | bool)
+
+    - name: Gracefully stop any remaining non-protected Podman containers
+      ansible.builtin.command:
+        argv:
+          - podman
+          - stop
+          - --time
+          - "{{ podman_stop_timeout | string }}"
+          - "{{ item }}"
+      loop: "{{ stray_containers_to_stop }}"
+      environment: "{{ user_systemd_env }}"
+      when:
+        - not (is_limited_environment | default(false) | bool)
+        - stray_containers_to_stop | length > 0
+
+    - name: Snapshot remaining running Podman containers after shutdown
+      ansible.builtin.command:
+        argv:
+          - podman
+          - ps
+          - --format
+          - "{% raw %}{{.Names}}|{{.Status}}{% endraw %}"
+      environment: "{{ user_systemd_env }}"
+      register: post_podman_ps
+      changed_when: false
+      when: not (is_limited_environment | default(false) | bool)
+
+    - name: Compute post-shutdown verification facts
+      ansible.builtin.set_fact:
+        post_running_names: "{{ post_podman_ps.stdout_lines | default([]) | map('split', '|') | map('first') | list }}"
+        remaining_unprotected: "{{ (post_podman_ps.stdout_lines | default([]) | map('split', '|') | map('first') | list) | difference(protected_containers) }}"
+        missing_protected: "{{ protected_containers | difference(post_podman_ps.stdout_lines | default([]) | map('split', '|') | map('first') | list) }}"
+      when: not (is_limited_environment | default(false) | bool)
+
+    - name: Assert zero non-protected containers remain and all protected control plane containers are UP
+      ansible.builtin.assert:
+        that:
+          - remaining_unprotected | length == 0
+          - missing_protected | length == 0
+        fail_msg: >-
+          Post-shutdown verification failed:
+          remaining_unprotected={{ remaining_unprotected }},
+          missing_protected={{ missing_protected }}.
+      when: not (is_limited_environment | default(false) | bool)
+
+    - name: Verify Gitea HTTP endpoint remains healthy after shutdown
+      ansible.builtin.uri:
+        url: "{{ gitea_health_url }}"
+        method: GET
+        use_proxy: false
+        return_content: yes
+      register: gitea_health
+      when: not (is_limited_environment | default(false) | bool)
+
+    - name: Verify SemaphoreUI HTTP endpoint remains healthy after shutdown
+      ansible.builtin.uri:
+        url: "{{ semaphore_health_url }}"
+        method: GET
+        use_proxy: false
+        return_content: yes
+      register: semaphore_health
+      when: not (is_limited_environment | default(false) | bool)
+
+    - name: Verify ARA REST API endpoint remains healthy after shutdown
+      ansible.builtin.uri:
+        url: "{{ ara_health_url }}"
+        method: GET
+        use_proxy: false
+        return_content: yes
+      register: ara_health
+      when: not (is_limited_environment | default(false) | bool)
+
+    - name: Report graceful shutdown audit summary for ARA
+      ansible.builtin.debug:
+        msg:
+          stopped_pod_units: "{{ pod_units_to_stop | default([]) }}"
+          stopped_standalone_units: "{{ standalone_units_to_stop | default([]) }}"
+          stopped_stray_containers: "{{ stray_containers_to_stop | default([]) }}"
+          remaining_running_containers: "{{ post_podman_ps.stdout_lines | default([]) }}"
+          protected_health:
+            gitea: "{{ gitea_health.json.version | default('ok') if (gitea_health is defined and gitea_health.json is defined) else 'skipped' }}"
+            semaphore: "{{ (semaphore_health.content | default('skipped')) | trim }}"
+            ara_http_status: "{{ ara_health.status | default('skipped') }}"

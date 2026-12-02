@@ -18,15 +18,20 @@
     gitea_repo_name: "songketmail"
     gitea_internal_git_url: "{{ lookup('env', 'GITEA_REPO_URL') | default('http://skm-gitea:3000/admin/songketmail.git', true) }}"
     ara_api_server: "{{ lookup('env', 'ARA_API_SERVER') | default('http://skm-ara:8000', true) }}"
+    ops_host_user: "{{ lookup('env', 'USER') | default('haris', true) }}"
+    ops_host_home: "{{ lookup('env', 'HOME') | default('/home/' + ops_host_user, true) }}"
+    semaphore_ssh_key_path: "{{ ops_host_home }}/.ssh/id_ed25519_semaphore"
+    semaphore_ssh_target_host: "{{ lookup('env', 'SEMAPHORE_HOST_TARGET') | default('host.containers.internal', true) }}"
     semaphore_templates:
-      - { name: "Verify Control Plane (ARA Smoke)", playbook: "playbooks/verify_control_plane.yml" }
-      - { name: "Deploy SongketMail Site", playbook: "site.yml" }
-      - { name: "Deploy Mail Quadlets", playbook: "playbooks/deploy_quadlets.yml" }
-      - { name: "Manage Mail Services", playbook: "playbooks/manage_services.yml" }
-      - { name: "Health Check & Recover", playbook: "playbooks/health_recover.yml" }
-      - { name: "Backup & Restore RPO Drill", playbook: "playbooks/backup_restore_drill.yml" }
-      - { name: "Bootstrap Keycloak SSO", playbook: "playbooks/bootstrap_keycloak_sso.yml" }
-      - { name: "Clean Uninstall", playbook: "playbooks/uninstall.yml" }
+      - { name: "Verify Control Plane (ARA Smoke)", playbook: "playbooks/verify_control_plane.yml", inventory: "local" }
+      - { name: "Deploy SongketMail Site", playbook: "site.yml", inventory: "local" }
+      - { name: "Deploy Mail Quadlets", playbook: "playbooks/deploy_quadlets.yml", inventory: "local" }
+      - { name: "Manage Mail Services", playbook: "playbooks/manage_services.yml", inventory: "local" }
+      - { name: "Health Check & Recover", playbook: "playbooks/health_recover.yml", inventory: "local" }
+      - { name: "Backup & Restore RPO Drill", playbook: "playbooks/backup_restore_drill.yml", inventory: "local" }
+      - { name: "Bootstrap Keycloak SSO", playbook: "playbooks/bootstrap_keycloak_sso.yml", inventory: "local" }
+      - { name: "Shutdown Non-Ops Podman Services", playbook: "playbooks/shutdown_non_ops_podman.yml", inventory: "ssh" }
+      - { name: "Clean Uninstall", playbook: "playbooks/uninstall.yml", inventory: "local" }
 
   tasks:
     - name: Ensure Ops admin password is provided via environment or Vault
@@ -155,11 +160,84 @@
 
     - name: Extract SemaphoreUI resource lists
       ansible.builtin.set_fact:
+        sem_existing_keys: "{{ sem_resources.results[0].json }}"
         sem_none_key_id: "{{ (sem_resources.results[0].json | selectattr('type', 'equalto', 'none') | map(attribute='id') | first) | int }}"
         sem_existing_repos: "{{ sem_resources.results[1].json }}"
         sem_existing_invs: "{{ sem_resources.results[2].json }}"
         sem_existing_envs: "{{ sem_resources.results[3].json }}"
         sem_existing_tpls: "{{ sem_resources.results[4].json }}"
+
+    # ------------------------------------------------------------------
+    # 2b. Dedicated Host SSH Key & Static Host Inventory for SemaphoreUI
+    # ------------------------------------------------------------------
+    - name: Ensure ~/.ssh directory exists on host
+      ansible.builtin.file:
+        path: "{{ ops_host_home }}/.ssh"
+        state: directory
+        mode: '0700'
+
+    - name: Generate dedicated ed25519 SSH keypair for SemaphoreUI host access if absent
+      ansible.builtin.command:
+        argv:
+          - ssh-keygen
+          - -t
+          - ed25519
+          - -N
+          - ""
+          - -C
+          - semaphore-gitops@skm-semaphore
+          - -f
+          - "{{ semaphore_ssh_key_path }}"
+        creates: "{{ semaphore_ssh_key_path }}"
+
+    - name: Read SemaphoreUI SSH public key
+      ansible.builtin.slurp:
+        src: "{{ semaphore_ssh_key_path }}.pub"
+      register: sem_ssh_pub_raw
+
+    - name: Authorize SemaphoreUI SSH public key on host account
+      ansible.builtin.lineinfile:
+        path: "{{ ops_host_home }}/.ssh/authorized_keys"
+        line: "{{ sem_ssh_pub_raw.content | b64decode | trim }}"
+        create: yes
+        mode: '0600'
+
+    - name: Read SemaphoreUI SSH private key (no_log)
+      ansible.builtin.slurp:
+        src: "{{ semaphore_ssh_key_path }}"
+      register: sem_ssh_priv_raw
+      no_log: true
+      when: (sem_existing_keys | selectattr('name', 'equalto', 'SongketMail Host SSH Key') | list | length) == 0
+
+    - name: Register SongketMail Host SSH Key in SemaphoreUI Key Store if absent
+      ansible.builtin.uri:
+        url: "{{ semaphore_url }}/api/project/{{ skm_project_id }}/keys"
+        method: POST
+        use_proxy: "{{ '127.0.0.1' not in semaphore_url and 'localhost' not in semaphore_url }}"
+        headers:
+          Cookie: "{{ sem_login.set_cookie }}"
+        body_format: json
+        body:
+          name: "SongketMail Host SSH Key"
+          type: "ssh"
+          project_id: "{{ skm_project_id | int }}"
+          ssh:
+            login: "{{ ops_host_user }}"
+            passphrase: ""
+            private_key: "{{ sem_ssh_priv_raw.content | b64decode }}"
+        status_code: [200, 201]
+      register: sem_created_ssh_key
+      no_log: true
+      when: (sem_existing_keys | selectattr('name', 'equalto', 'SongketMail Host SSH Key') | list | length) == 0
+
+    - name: Resolve SemaphoreUI Host SSH Key ID
+      ansible.builtin.set_fact:
+        skm_host_ssh_key_id: >-
+          {{
+            (sem_existing_keys | selectattr('name', 'equalto', 'SongketMail Host SSH Key') | map(attribute='id') | first)
+            if (sem_existing_keys | selectattr('name', 'equalto', 'SongketMail Host SSH Key') | list | length) > 0
+            else sem_created_ssh_key.json.id
+          }}
 
     - name: Create Sovereign Gitea Repository in SemaphoreUI if absent
       ansible.builtin.uri:
@@ -216,6 +294,35 @@
             else sem_created_inv.json.id
           }}
 
+    - name: Create SongketMail Local Host (SSH) Static Inventory in SemaphoreUI if absent
+      ansible.builtin.uri:
+        url: "{{ semaphore_url }}/api/project/{{ skm_project_id }}/inventory"
+        method: POST
+        use_proxy: "{{ '127.0.0.1' not in semaphore_url and 'localhost' not in semaphore_url }}"
+        headers:
+          Cookie: "{{ sem_login.set_cookie }}"
+        body_format: json
+        body:
+          name: "SongketMail Local Host (SSH)"
+          project_id: "{{ skm_project_id | int }}"
+          inventory: |
+            [songketmail_hosts]
+            songketmail-host ansible_host={{ semaphore_ssh_target_host }} ansible_user={{ ops_host_user }} ansible_ssh_common_args='-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null'
+          type: "static"
+          ssh_key_id: "{{ skm_host_ssh_key_id | int }}"
+        status_code: [200, 201]
+      register: sem_created_ssh_inv
+      when: (sem_existing_invs | selectattr('name', 'equalto', 'SongketMail Local Host (SSH)') | list | length) == 0
+
+    - name: Resolve SemaphoreUI Local Host (SSH) Inventory ID
+      ansible.builtin.set_fact:
+        skm_ssh_inv_id: >-
+          {{
+            (sem_existing_invs | selectattr('name', 'equalto', 'SongketMail Local Host (SSH)') | map(attribute='id') | first)
+            if (sem_existing_invs | selectattr('name', 'equalto', 'SongketMail Local Host (SSH)') | list | length) > 0
+            else sem_created_ssh_inv.json.id
+          }}
+
     - name: Create ARA Telemetry Variable Group (Environment) in SemaphoreUI if absent
       ansible.builtin.uri:
         url: "{{ semaphore_url }}/api/project/{{ skm_project_id }}/environment"
@@ -264,7 +371,7 @@
           name: "{{ item.name }}"
           project_id: "{{ skm_project_id | int }}"
           playbook: "{{ item.playbook }}"
-          inventory_id: "{{ skm_inv_id | int }}"
+          inventory_id: "{{ (skm_ssh_inv_id if (item.inventory | default('local')) == 'ssh' else skm_inv_id) | int }}"
           repository_id: "{{ skm_repo_id | int }}"
           environment_id: "{{ skm_env_id | int }}"
           app: "ansible"

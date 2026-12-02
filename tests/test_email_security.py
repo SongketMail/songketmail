@@ -149,3 +149,27 @@ def test_keycloak_and_dovecot_oauth2_sso_templates():
 
     web = _read_file(os.path.join(QUADLET_DIR, "web.container"))
     assert "Secret={{ cluster_prefix }}_keycloak_roundcube_secret,type=env,target=ROUNDCUBEMAIL_OAUTH_CLIENT_SECRET" in web
+
+
+def test_shutdown_non_ops_podman_playbook_guards_control_plane():
+    pb = _read_file(os.path.join("playbooks", "shutdown_non_ops_podman.yml"))
+    for protected in [
+        "skm-ops-postgres",
+        "skm-gitea",
+        "skm-semaphore",
+        "skm-ara",
+        "skm_ops_postgres.service",
+        "skm_ops_gitea.service",
+        "skm_ops_semaphore.service",
+        "skm_ops_ara.service",
+    ]:
+        assert protected in pb, f"Shutdown playbook must protect {protected}"
+
+    assert "ansible.builtin.systemd_service" in pb
+    assert "not (is_limited_environment | default(false) | bool)" in pb
+    assert pb.index("- proxy") < pb.index("- keycloak") < pb.index("- db")
+
+    gitops = _read_file(os.path.join("playbooks", "bootstrap_gitops.yml"))
+    assert "Shutdown Non-Ops Podman Services" in gitops
+    assert "playbooks/shutdown_non_ops_podman.yml" in gitops
+    assert "SongketMail Local Host (SSH)" in gitops
