@@ -1,25 +1,49 @@
-# SongketMail Baseline Dovecot Configuration (Templated by Ansible)
+# SongketMail Dovecot 2.3 Configuration with Keycloak OAuth2/OIDC SSO (Templated by Ansible)
 protocols = imap lmtp
 listen = *
 log_path = /dev/stderr
 info_log_path = /dev/stdout
-ssl = no
-mail_location = maildir:/var/vmail/indexes/%n
-# Fail-closed baseline passdb until PostgreSQL SQL auth is wired in Phase 1D
+
+# TLS enforcement (STARTTLS on 143, IMAPS on 993)
+ssl = yes
+ssl_cert = </etc/dovecot/cert.pem
+ssl_key = </etc/dovecot/key.pem
+ssl_min_protocol = TLSv1.2
+disable_plaintext_auth = yes
+login_trusted_networks = {{ podman_network_subnet }}
+
+# SASL mechanisms: SSO (XOAUTH2/OAUTHBEARER) + TLS-guarded Keycloak ROPC (PLAIN/LOGIN)
+auth_mechanisms = plain login xoauth2 oauthbearer
+auth_debug = {{ dovecot_oauth2_debug | default('yes') }}
+auth_verbose = yes
+
+mail_location = maildir:/var/vmail/indexes/%u:INDEX=/var/vmail/indexes/%u/index
+
+# Primary SSO passdb: validates Keycloak JWT access tokens via OIDC token introspection
 passdb {
-  driver = static
-  deny = yes
+  driver = oauth2
+  mechanisms = xoauth2 oauthbearer
+  args = /etc/dovecot/dovecot-oauth2.conf.ext
 }
+
+# Secondary passdb: validates TLS-protected PLAIN/LOGIN via Keycloak ROPC password grant
+passdb {
+  driver = oauth2
+  mechanisms = plain login
+  args = /etc/dovecot/dovecot-oauth2-grant.conf.ext
+}
+
 userdb {
   driver = static
-  args = uid=vmail gid=vmail home=/var/vmail/indexes/%n
+  args = uid=vmail gid=vmail home=/var/vmail/indexes/%u
 }
+
 service imap-login {
   inet_listener imap {
     port = 143
   }
   inet_listener imaps {
     port = 993
-    ssl = no
+    ssl = yes
   }
 }

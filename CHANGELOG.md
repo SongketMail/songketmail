@@ -4,7 +4,7 @@ type: "ledger"
 title: "SongketMail Changelog"
 description: "Chronological record of notable changes to the SongketMail deployment fabric."
 topics: ["changelog", "ledger", "releases", "dsom"]
-timestamp: "2026-12-02T10:30:00+08:00"
+timestamp: "2026-12-02T15:30:00+08:00"
 resource: "file:///CHANGELOG.md"
 status: stable
 ---
@@ -16,6 +16,11 @@ All notable changes to SongketMail are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Dovecot + Roundcube SSO with PostgreSQL-Backed Keycloak 26** (adopting Nicu Jalba's *SSO with Dovecot and Keycloak*):
+  - Added `keycloak` (`quay.io/keycloak/keycloak:26.1.4`, `UserNS=keep-id:uid=1000,gid=1000`, `KC_DB=postgres`) as a decoupled per-service Pod Quadlet (`roles/podman_quadlet/templates/keycloak.container`) storing all realms, clients, users, and credentials in cluster PostgreSQL (`keycloak` DB) with 4 Podman secrets (`keycloak_db_password`, `keycloak_admin_password`, `keycloak_dovecot_secret`, `keycloak_roundcube_secret`).
+  - Configured Dovecot 2.3 (`dovecot.conf.j2`, `dovecot-oauth2.conf.ext.j2`, `dovecot-oauth2-grant.conf.ext.j2`, `dovecot.container`) for TLS-enforced `XOAUTH2` / `OAUTHBEARER` token introspection and Keycloak ROPC password grant against PostgreSQL-backed Keycloak.
+  - Configured Roundcube 1.6 (`web.container`, `roundcube-oauth.inc.php.j2`) for Generic OIDC/XOAUTH2 SSO against Keycloak and fixed BunkerWeb (`proxy.container`) Podman `DNS_RESOLVERS` (`aardvark-dns` gateway) plus `auth.songketmail.internal` reverse-proxy routing.
+  - Added declarative `playbooks/bootstrap_keycloak_sso.yml` (provisioning `songketmail` realm, `dovecot` & `roundcube` confidential clients, Keycloak 26 `dovecot-audience` protocol mapper, and `demo@songketmail.internal`), registered it in `playbooks/bootstrap_gitops.yml`, documented in `docs/how-to/dovecot-keycloak-sso.md`, and added unit tests in `tests/test_email_security.py`.
 - Completed **Phase 1D (Full Single-Node Mail Bring-Up, GitOps Wiring & Falsifiable Proof Drills)**:
   - **13/13 Rootless Quadlets Healthy (8 Mail + 5 Ops)**: Aligned per-daemon `UserNS=keep-id` mappings in `roles/podman_quadlet/templates/skm_service_pod.pod` (`proxy=101:101`, `s3=10001:10001`, `rspamd=11333:11333`, `smallstep=1000:1000`), mounted persistent `smallstep/secrets:/home/step/secrets:Z`, fixed `DOCKER_STEPCA_INIT_ACME=true` + quoted `DOCKER_STEPCA_INIT_NAME`, fixed Pod-bound restart semantics in `roles/podman_quadlet/tasks/main.yml` and network unit teardown in `playbooks/uninstall.yml`, and made `deploy_quadlets.yml` idempotent across daemon-owned subuid subdirectories.
   - **Sovereign Gitea + SemaphoreUI + ARA Live Pipeline**: Expanded `playbooks/bootstrap_gitops.yml` to bootstrap headless Gitea admin + `songketmail` repo, SemaphoreUI repository (`http://skm-gitea:3000/admin/songketmail.git`), inventory, ARA environment (`/var/lib/semaphore/pylibs` with `UserNS=keep-id:uid=1001,gid=1001`), and 7 lifecycle Task Templates including `playbooks/verify_control_plane.yml`.

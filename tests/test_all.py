@@ -27,7 +27,7 @@ def get_all_markdown_files():
             if f.endswith('.md'):
                 md_files.append(os.path.join(root, f))
     md_files = sorted(list(set(md_files)))
-    assert len(md_files) == 73, f"Expected 73 Markdown files, found {len(md_files)}"
+    assert len(md_files) == 74, f"Expected 74 Markdown files, found {len(md_files)}"
     return md_files
 
 
@@ -54,7 +54,7 @@ def get_all_template_files():
             if os.path.isfile(os.path.join(tpl_dir, f)):
                 tpl_files.append(os.path.join(tpl_dir, f))
     tpl_files = sorted(list(set(tpl_files)))
-    assert len(tpl_files) == 13, f"Expected 13 template files, found {len(tpl_files)}"
+    assert len(tpl_files) == 17, f"Expected 17 template files, found {len(tpl_files)}"
     return tpl_files
 
 

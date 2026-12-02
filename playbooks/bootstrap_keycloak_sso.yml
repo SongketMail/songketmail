@@ -1,0 +1,268 @@
+---
+# Declarative Bootstrap for PostgreSQL-backed Keycloak Realm, OIDC Clients,
+# Keycloak 26 Audience Mapper (roundcube -> dovecot), and Initial Mail User.
+# Adopted from: https://medium.com/@nicu.jalba/sso-with-dovecot-and-keycloak-83b1c530fce0
+#
+# Usage:
+#   NO_PROXY=127.0.0.1,localhost ansible-playbook -i inventory/hosts.yml \
+#     playbooks/bootstrap_keycloak_sso.yml --limit localhost \
+#     -e "cluster_prefix=skm_test auto_generate_secrets=true"
+
+- name: Bootstrap SongketMail Keycloak OIDC/OAuth2 SSO Realm & Clients
+  hosts: localhost
+  connection: local
+  gather_facts: no
+  vars_files:
+    - ../group_vars/all.yml
+  vars:
+    keycloak_admin_url: "{{ lookup('env', 'KEYCLOAK_ADMIN_URL') | default('http://127.0.0.1:8085', true) }}"
+    roundcube_public_url: "{{ lookup('env', 'ROUNDCUBE_PUBLIC_URL') | default('https://mail.songketmail.internal:8443', true) }}"
+    demo_mail_user: "demo"
+    demo_mail_email: "demo@songketmail.internal"
+    demo_mail_password: "{{ lookup('env', 'SONGKETMAIL_DEMO_MAIL_PASSWORD') | default('', true) }}"
+
+  tasks:
+    - name: Ensure demo mail user Podman secret exists (for E2E SSO verification)
+      ansible.builtin.shell: |
+        set -euo pipefail
+        SECRET_NAME="{{ cluster_prefix }}_demo_mail_password"
+        SECRET_VAL="{{ demo_mail_password }}"
+        if [ -n "$SECRET_VAL" ]; then
+          printf '%s' "$SECRET_VAL" | podman secret create --replace "$SECRET_NAME" - >/dev/null
+          echo "changed"
+        elif podman secret exists "$SECRET_NAME"; then
+          exit 0
+        elif [ "{{ auto_generate_secrets | default(false) | bool | lower }}" = "true" ]; then
+          openssl rand -base64 18 | tr -d '\n/+=' | podman secret create "$SECRET_NAME" - >/dev/null
+          echo "changed"
+        else
+          echo "ERROR: Missing $SECRET_NAME; pass SONGKETMAIL_DEMO_MAIL_PASSWORD or -e auto_generate_secrets=true" >&2
+          exit 1
+        fi
+      args:
+        executable: /bin/bash
+      register: demo_secret_rc
+      no_log: true
+      changed_when: "'changed' in (demo_secret_rc.stdout | default(''))"
+
+    - name: Load Keycloak admin, Dovecot, Roundcube, and demo credentials from Podman secrets
+      ansible.builtin.shell: |
+        podman secret inspect --showsecret --format '{{ "{{.SecretData}}" }}' "{{ cluster_prefix }}_{{ item }}"
+      loop:
+        - keycloak_admin_password
+        - keycloak_dovecot_secret
+        - keycloak_roundcube_secret
+        - demo_mail_password
+      register: kc_secrets
+      no_log: true
+      changed_when: false
+
+    - name: Set runtime Keycloak bootstrap secret facts
+      ansible.builtin.set_fact:
+        kc_admin_pass_rt: "{{ kc_secrets.results[0].stdout | trim }}"
+        kc_dovecot_sec_rt: "{{ kc_secrets.results[1].stdout | trim }}"
+        kc_roundcube_sec_rt: "{{ kc_secrets.results[2].stdout | trim }}"
+        kc_demo_pass_rt: "{{ kc_secrets.results[3].stdout | trim }}"
+      no_log: true
+
+    - name: Wait for Keycloak HTTP endpoint to become ready
+      ansible.builtin.uri:
+        url: "{{ keycloak_admin_url }}/realms/master/.well-known/openid-configuration"
+        method: GET
+        use_proxy: "{{ '127.0.0.1' not in keycloak_admin_url and 'localhost' not in keycloak_admin_url }}"
+        status_code: 200
+      register: kc_ready
+      until: kc_ready.status == 200
+      retries: 30
+      delay: 3
+
+    - name: Obtain Keycloak master realm admin access token
+      ansible.builtin.uri:
+        url: "{{ keycloak_admin_url }}/realms/master/protocol/openid-connect/token"
+        method: POST
+        use_proxy: "{{ '127.0.0.1' not in keycloak_admin_url and 'localhost' not in keycloak_admin_url }}"
+        body_format: form-urlencoded
+        body:
+          grant_type: password
+          client_id: admin-cli
+          username: "{{ keycloak_admin_user }}"
+          password: "{{ kc_admin_pass_rt }}"
+        status_code: 200
+        return_content: yes
+      register: kc_token
+      no_log: true
+
+    - name: Check if SongketMail realm exists in Keycloak (PostgreSQL)
+      ansible.builtin.uri:
+        url: "{{ keycloak_admin_url }}/admin/realms/{{ keycloak_realm }}"
+        method: GET
+        use_proxy: "{{ '127.0.0.1' not in keycloak_admin_url and 'localhost' not in keycloak_admin_url }}"
+        headers:
+          Authorization: "Bearer {{ kc_token.json.access_token }}"
+        status_code: [200, 404]
+      register: kc_realm_check
+
+    - name: Create SongketMail realm in Keycloak if absent
+      ansible.builtin.uri:
+        url: "{{ keycloak_admin_url }}/admin/realms"
+        method: POST
+        use_proxy: "{{ '127.0.0.1' not in keycloak_admin_url and 'localhost' not in keycloak_admin_url }}"
+        headers:
+          Authorization: "Bearer {{ kc_token.json.access_token }}"
+        body_format: json
+        body:
+          realm: "{{ keycloak_realm }}"
+          displayName: "SongketMail Sovereign SSO"
+          enabled: true
+          loginWithEmailAllowed: true
+          duplicateEmailsAllowed: false
+          sslRequired: "none"
+        status_code: [201, 409]
+      when: kc_realm_check.status == 404
+
+    - name: Query existing OIDC clients in SongketMail realm
+      ansible.builtin.uri:
+        url: "{{ keycloak_admin_url }}/admin/realms/{{ keycloak_realm }}/clients"
+        method: GET
+        use_proxy: "{{ '127.0.0.1' not in keycloak_admin_url and 'localhost' not in keycloak_admin_url }}"
+        headers:
+          Authorization: "Bearer {{ kc_token.json.access_token }}"
+        return_content: yes
+      register: kc_clients
+
+    - name: Create confidential Dovecot OAuth2 client in Keycloak if absent
+      ansible.builtin.uri:
+        url: "{{ keycloak_admin_url }}/admin/realms/{{ keycloak_realm }}/clients"
+        method: POST
+        use_proxy: "{{ '127.0.0.1' not in keycloak_admin_url and 'localhost' not in keycloak_admin_url }}"
+        headers:
+          Authorization: "Bearer {{ kc_token.json.access_token }}"
+        body_format: json
+        body:
+          clientId: "{{ keycloak_dovecot_client_id }}"
+          name: "SongketMail Dovecot IMAP/JMAP"
+          enabled: true
+          protocol: "openid-connect"
+          publicClient: false
+          clientAuthenticatorType: "client-secret"
+          secret: "{{ kc_dovecot_sec_rt }}"
+          standardFlowEnabled: true
+          directAccessGrantsEnabled: true
+          serviceAccountsEnabled: true
+        status_code: [201, 409]
+      no_log: true
+      when: (kc_clients.json | selectattr('clientId', 'equalto', keycloak_dovecot_client_id) | list | length) == 0
+
+    - name: Create confidential Roundcube OIDC SSO client in Keycloak if absent
+      ansible.builtin.uri:
+        url: "{{ keycloak_admin_url }}/admin/realms/{{ keycloak_realm }}/clients"
+        method: POST
+        use_proxy: "{{ '127.0.0.1' not in keycloak_admin_url and 'localhost' not in keycloak_admin_url }}"
+        headers:
+          Authorization: "Bearer {{ kc_token.json.access_token }}"
+        body_format: json
+        body:
+          clientId: "{{ keycloak_roundcube_client_id }}"
+          name: "SongketMail Roundcube Webmail"
+          enabled: true
+          protocol: "openid-connect"
+          publicClient: false
+          clientAuthenticatorType: "client-secret"
+          secret: "{{ kc_roundcube_sec_rt }}"
+          standardFlowEnabled: true
+          directAccessGrantsEnabled: true
+          redirectUris:
+            - "{{ roundcube_public_url }}/index.php/login/oauth"
+            - "{{ roundcube_public_url }}/*"
+          webOrigins:
+            - "{{ roundcube_public_url }}"
+        status_code: [201, 409]
+      no_log: true
+      when: (kc_clients.json | selectattr('clientId', 'equalto', keycloak_roundcube_client_id) | list | length) == 0
+
+    - name: Re-fetch Dovecot and Roundcube clients to resolve internal UUIDs for Keycloak 26 Audience Mapper
+      ansible.builtin.uri:
+        url: "{{ keycloak_admin_url }}/admin/realms/{{ keycloak_realm }}/clients?clientId={{ item }}"
+        method: GET
+        use_proxy: "{{ '127.0.0.1' not in keycloak_admin_url and 'localhost' not in keycloak_admin_url }}"
+        headers:
+          Authorization: "Bearer {{ kc_token.json.access_token }}"
+        return_content: yes
+      loop:
+        - "{{ keycloak_roundcube_client_id }}"
+        - "{{ keycloak_dovecot_client_id }}"
+      register: kc_aud_clients
+
+    - name: Check existing protocol mappers on Roundcube and Dovecot clients
+      ansible.builtin.uri:
+        url: "{{ keycloak_admin_url }}/admin/realms/{{ keycloak_realm }}/clients/{{ item.json[0].id }}/protocol-mappers/models"
+        method: GET
+        use_proxy: "{{ '127.0.0.1' not in keycloak_admin_url and 'localhost' not in keycloak_admin_url }}"
+        headers:
+          Authorization: "Bearer {{ kc_token.json.access_token }}"
+        return_content: yes
+      loop: "{{ kc_aud_clients.results }}"
+      register: kc_aud_mappers
+
+    - name: Add Keycloak 26 Audience Protocol Mapper (dovecot-audience) to Roundcube and Dovecot clients if absent
+      ansible.builtin.uri:
+        url: "{{ keycloak_admin_url }}/admin/realms/{{ keycloak_realm }}/clients/{{ item.item.json[0].id }}/protocol-mappers/models"
+        method: POST
+        use_proxy: "{{ '127.0.0.1' not in keycloak_admin_url and 'localhost' not in keycloak_admin_url }}"
+        headers:
+          Authorization: "Bearer {{ kc_token.json.access_token }}"
+        body_format: json
+        body:
+          name: "dovecot-audience"
+          protocol: "openid-connect"
+          protocolMapper: "oidc-audience-mapper"
+          consentRequired: false
+          config:
+            included.client.audience: "{{ keycloak_dovecot_client_id }}"
+            id.token.claim: "false"
+            access.token.claim: "true"
+            introspection.token.claim: "true"
+        status_code: [201, 409]
+      loop: "{{ kc_aud_mappers.results }}"
+      when: (item.json | selectattr('name', 'equalto', 'dovecot-audience') | list | length) == 0
+
+    - name: Check if demo mail user exists in SongketMail realm
+      ansible.builtin.uri:
+        url: "{{ keycloak_admin_url }}/admin/realms/{{ keycloak_realm }}/users?email={{ demo_mail_email | urlencode }}&exact=true"
+        method: GET
+        use_proxy: "{{ '127.0.0.1' not in keycloak_admin_url and 'localhost' not in keycloak_admin_url }}"
+        headers:
+          Authorization: "Bearer {{ kc_token.json.access_token }}"
+        return_content: yes
+      register: kc_demo_check
+
+    - name: Create demo mail user in Keycloak (persisted in PostgreSQL) if absent
+      ansible.builtin.uri:
+        url: "{{ keycloak_admin_url }}/admin/realms/{{ keycloak_realm }}/users"
+        method: POST
+        use_proxy: "{{ '127.0.0.1' not in keycloak_admin_url and 'localhost' not in keycloak_admin_url }}"
+        headers:
+          Authorization: "Bearer {{ kc_token.json.access_token }}"
+        body_format: json
+        body:
+          username: "{{ demo_mail_user }}"
+          email: "{{ demo_mail_email }}"
+          firstName: "SongketMail"
+          lastName: "Demo"
+          enabled: true
+          emailVerified: true
+          credentials:
+            - type: "password"
+              value: "{{ kc_demo_pass_rt }}"
+              temporary: false
+        status_code: [201, 409]
+      no_log: true
+      when: (kc_demo_check.json | length) == 0
+
+    - name: Report Keycloak OIDC/OAuth2 SSO Bootstrap Readiness
+      ansible.builtin.debug:
+        msg: >-
+          Keycloak SSO Ready: realm={{ keycloak_realm }},
+          clients=[{{ keycloak_dovecot_client_id }}, {{ keycloak_roundcube_client_id }} (with dovecot-audience mapper)],
+          user={{ demo_mail_email }},
+          public_url={{ keycloak_public_url }}.

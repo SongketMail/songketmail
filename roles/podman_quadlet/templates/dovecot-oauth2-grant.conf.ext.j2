@@ -1,0 +1,14 @@
+# SongketMail Dovecot 2.3 OAuth2 ROPC Grant Configuration (Keycloak PostgreSQL User Store)
+# Enables standard TLS-encrypted IMAP clients (PLAIN/LOGIN) to authenticate against Keycloak.
+# Rendered by Ansible into sovereign storage (mode 0600) with client secret from podman secret.
+
+client_id = {{ keycloak_dovecot_client_id | default('dovecot') }}
+client_secret = {{ dovecot_oauth_client_secret_runtime }}
+
+grant_url = http://keycloak.songketmail.internal:8080/realms/{{ keycloak_realm | default('songketmail') }}/protocol/openid-connect/token
+scope = openid email profile
+introspection_mode = auth
+introspection_url = http://keycloak.songketmail.internal:8080/realms/{{ keycloak_realm | default('songketmail') }}/protocol/openid-connect/userinfo
+use_grant_password = yes
+username_attribute = email
+debug = {{ dovecot_oauth2_debug | default('no') }}

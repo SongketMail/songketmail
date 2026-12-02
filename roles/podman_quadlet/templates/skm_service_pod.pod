@@ -12,19 +12,28 @@ UserNS=keep-id:uid=10001,gid=10001
 UserNS=keep-id:uid=11333,gid=11333
 {% elif item == 'smallstep' %}
 UserNS=keep-id:uid=1000,gid=1000
+{% elif item == 'keycloak' %}
+UserNS=keep-id:uid=1000,gid=1000
 {% elif item not in ['dovecot', 'web'] %}
 UserNS=keep-id:uid={{ songketmail_uid }},gid={{ songketmail_gid }}
 {% endif %}
 {% if item == 'proxy' %}
 PublishPort=8443:8443
 PublishPort=8443:8443/udp
-PublishPort=8465:465
-PublishPort=8587:587
-PublishPort=8993:993
+PublishPort=8465:8465
+PublishPort=8587:8587
+PublishPort=8993:8993
+NetworkAlias=mail.songketmail.internal
+NetworkAlias=auth.songketmail.internal
+NetworkAlias=jmap.songketmail.internal
 {% endif %}
 {% if item == 'smallstep' %}
 PublishPort=9000:9000
 NetworkAlias=ca.songketmail.internal
+{% endif %}
+{% if item == 'keycloak' %}
+PublishPort=127.0.0.1:8085:8080
+NetworkAlias=keycloak.songketmail.internal
 {% endif %}
 Label=fabric_cluster={{ cluster_prefix }}
 Label=service_type={{ item }}

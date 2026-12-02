@@ -39,6 +39,7 @@ status: stable
 - [x] Bring up and stabilise all **8/8 Mail Data Plane Quadlets** + **5/5 Ops Control Plane Quadlets** (`13/13` healthy) with per-daemon `UserNS=keep-id`, persistent `smallstep/secrets`, and verified Smallstep ACMEv2 TLS trust from BunkerWeb.
 - [x] Provision sovereign Gitea repository (`admin/songketmail.git`), SemaphoreUI project/repo/inventory/ARA environment/7 Task Templates, and prove live SemaphoreUI → Gitea → Ansible → ARA execution.
 - [x] Execute live `playbooks/backup_restore_drill.yml` achieving **8s RTO/RPO** (`<900s` Council Kill Criterion) and triage stale `Gemfile.lock` Dependabot alerts.
+- [x] Implement PostgreSQL-backed **Keycloak 26** (`skm_test-keycloak`), **Dovecot 2.3 OAuth2** (`XOAUTH2`/`OAUTHBEARER` + ROPC + Keycloak 26 audience mapper), **Roundcube 1.6 OIDC SSO**, and **BunkerWeb** Podman `DNS_RESOLVERS` + `auth.songketmail.internal` routing (`14/14` healthy).
 - [ ] Run multi-day production host reboot soak test and 2-node VM template-portability check (`<30%` churn) before opting into Phase 2 clustering.
 
 ---

@@ -25,6 +25,7 @@
       - { name: "Manage Mail Services", playbook: "playbooks/manage_services.yml" }
       - { name: "Health Check & Recover", playbook: "playbooks/health_recover.yml" }
       - { name: "Backup & Restore RPO Drill", playbook: "playbooks/backup_restore_drill.yml" }
+      - { name: "Bootstrap Keycloak SSO", playbook: "playbooks/bootstrap_keycloak_sso.yml" }
       - { name: "Clean Uninstall", playbook: "playbooks/uninstall.yml" }
 
   tasks:

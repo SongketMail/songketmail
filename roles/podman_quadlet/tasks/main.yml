@@ -7,33 +7,7 @@
     state: directory
     mode: '0700'
 
-- name: Pre-template baseline Postfix main.cf into sovereign host storage
-  ansible.builtin.template:
-    src: main.cf.j2
-    dest: "{{ storage_base_path }}/postfix/config/main.cf"
-    mode: '0644'
-
-- name: Pre-template baseline Dovecot dovecot.conf into sovereign host storage
-  ansible.builtin.template:
-    src: dovecot.conf.j2
-    dest: "{{ storage_base_path }}/dovecot/config/dovecot.conf"
-    mode: '0644'
-
-- name: Deploy Cluster Network Quadlet definition
-  ansible.builtin.template:
-    src: skm_network.network
-    dest: "{{ songketmail_home }}/.config/containers/systemd/{{ cluster_prefix }}_net.network"
-    mode: '0644'
-
-- name: Deploy Per-Service Pod Quadlet definitions
-  ansible.builtin.template:
-    src: skm_service_pod.pod
-    dest: "{{ songketmail_home }}/.config/containers/systemd/{{ cluster_prefix }}_{{ item }}.pod"
-    mode: '0644'
-  loop: "{{ songketmail_services }}"
-  register: skm_pod_units
-
-- name: Ensure Podman secrets exist for PostgreSQL and RustFS (never silently regenerate existing secrets)
+- name: Ensure Podman secrets exist for PostgreSQL, RustFS, and Keycloak SSO (never silently regenerate existing secrets)
   ansible.builtin.shell: |
     set -euo pipefail
     SECRET_NAME="{{ item.name }}"
@@ -55,12 +29,76 @@
   loop:
     - { name: "{{ cluster_prefix }}_postgres_password", value: "{{ postgres_password }}" }
     - { name: "{{ cluster_prefix }}_rustfs_secret_key", value: "{{ rustfs_secret_key }}" }
+    - { name: "{{ cluster_prefix }}_keycloak_db_password", value: "{{ keycloak_db_password }}" }
+    - { name: "{{ cluster_prefix }}_keycloak_admin_password", value: "{{ keycloak_admin_password }}" }
+    - { name: "{{ cluster_prefix }}_keycloak_dovecot_secret", value: "{{ keycloak_dovecot_client_secret }}" }
+    - { name: "{{ cluster_prefix }}_keycloak_roundcube_secret", value: "{{ keycloak_roundcube_client_secret }}" }
   environment:
     XDG_RUNTIME_DIR: "/run/user/{{ songketmail_uid }}"
   register: skm_secret_result
   no_log: true
   changed_when: "'changed' in (skm_secret_result.stdout | default(''))"
   when: not (is_limited_environment | default(false) | bool)
+
+- name: Read Dovecot Keycloak OAuth2 client secret from Podman secret store (runtime only)
+  ansible.builtin.shell: |
+    podman secret inspect --showsecret --format '{{ "{{.SecretData}}" }}' "{{ cluster_prefix }}_keycloak_dovecot_secret"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ songketmail_uid }}"
+  register: dovecot_secret_lookup
+  no_log: true
+  changed_when: false
+  when: not (is_limited_environment | default(false) | bool)
+
+- name: Set runtime Dovecot OAuth2 client secret fact
+  ansible.builtin.set_fact:
+    dovecot_oauth_client_secret_runtime: "{{ dovecot_secret_lookup.stdout | default('sandbox-placeholder', true) | trim }}"
+  no_log: true
+
+- name: Pre-template baseline Postfix main.cf into sovereign host storage
+  ansible.builtin.template:
+    src: main.cf.j2
+    dest: "{{ storage_base_path }}/postfix/config/main.cf"
+    mode: '0644'
+
+- name: Pre-template baseline Dovecot dovecot.conf into sovereign host storage
+  ansible.builtin.template:
+    src: dovecot.conf.j2
+    dest: "{{ storage_base_path }}/dovecot/config/dovecot.conf"
+    mode: '0644'
+  register: dovecot_conf_tpl
+
+- name: Pre-template Dovecot Keycloak OAuth2 introspection and ROPC configs into sovereign host storage (mode 0600)
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "{{ storage_base_path }}/dovecot/config/{{ item.dest }}"
+    mode: '0600'
+  loop:
+    - { src: "dovecot-oauth2.conf.ext.j2", dest: "dovecot-oauth2.conf.ext" }
+    - { src: "dovecot-oauth2-grant.conf.ext.j2", dest: "dovecot-oauth2-grant.conf.ext" }
+  no_log: true
+  register: dovecot_oauth_tpl
+
+- name: Pre-template Roundcube Keycloak OIDC/XOAUTH2 SSO config into sovereign host storage
+  ansible.builtin.template:
+    src: roundcube-oauth.inc.php.j2
+    dest: "{{ storage_base_path }}/roundcube/custom/oauth.inc.php"
+    mode: '0644'
+  register: roundcube_oauth_tpl
+
+- name: Deploy Cluster Network Quadlet definition
+  ansible.builtin.template:
+    src: skm_network.network
+    dest: "{{ songketmail_home }}/.config/containers/systemd/{{ cluster_prefix }}_net.network"
+    mode: '0644'
+
+- name: Deploy Per-Service Pod Quadlet definitions
+  ansible.builtin.template:
+    src: skm_service_pod.pod
+    dest: "{{ songketmail_home }}/.config/containers/systemd/{{ cluster_prefix }}_{{ item }}.pod"
+    mode: '0644'
+  loop: "{{ songketmail_services }}"
+  register: skm_pod_units
 
 - name: Deploy Container Quadlet definitions for each SongketMail service
   ansible.builtin.template:
@@ -74,6 +112,11 @@
   vars:
     changed_pods: "{{ skm_pod_units.results | default([]) | selectattr('changed') | map(attribute='item') | list }}"
     changed_containers: "{{ skm_container_units.results | default([]) | selectattr('changed') | map(attribute='item') | list }}"
+    changed_configs: >-
+      {{
+        (['dovecot'] if (dovecot_conf_tpl.changed or (dovecot_oauth_tpl.changed | default(false))) else [])
+        + (['web'] if (roundcube_oauth_tpl.changed | default(false)) else [])
+      }}
   block:
     - name: Force systemd daemon-reload for rootless user session
       ansible.builtin.systemd_service:
@@ -94,21 +137,59 @@
         scope: user
       when: skm_net_exists.rc != 0
 
-    - name: Ensure Per-Service Pod systemd services are enabled and running (restart Pod when Pod or Container unit changes)
+    - name: Ensure PostgreSQL Pod and Container start first
       ansible.builtin.systemd_service:
-        name: "{{ cluster_prefix }}_{{ item }}-pod.service"
-        state: "{{ 'restarted' if (item in changed_pods or item in changed_containers) else 'started' }}"
+        name: "{{ item.name }}"
+        state: "{{ item.state }}"
         enabled: yes
         scope: user
-      loop: "{{ songketmail_services }}"
+      loop:
+        - { name: "{{ cluster_prefix }}_db-pod.service", state: "{{ 'restarted' if ('db' in changed_pods or 'db' in changed_containers) else 'started' }}" }
+        - { name: "{{ cluster_prefix }}_db.service", state: "started" }
 
-    - name: Ensure Container systemd services are enabled and running (never restart Pod-bound container unit directly)
+    - name: Wait for cluster PostgreSQL to accept connections
+      ansible.builtin.shell: |
+        for i in $(seq 1 30); do
+          podman exec "{{ cluster_prefix }}-db" pg_isready -U "{{ postgres_user }}" -d "{{ postgres_db }}" && exit 0
+          sleep 1
+        done
+        exit 1
+      changed_when: false
+
+    - name: Ensure Keycloak PostgreSQL role and database exist in cluster PostgreSQL
+      ansible.builtin.shell: |
+        set -euo pipefail
+        KC_DB_PASS="$(podman secret inspect --showsecret --format '{{ "{{.SecretData}}" }}' "{{ cluster_prefix }}_keycloak_db_password")"
+        podman exec -e KC_DB_PASS="$KC_DB_PASS" "{{ cluster_prefix }}-db" sh -c \
+          'psql -U "{{ postgres_user }}" -d "{{ postgres_db }}" -tc "SELECT 1 FROM pg_roles WHERE rolname='\''{{ keycloak_db_user }}'\''" | grep -q 1 && psql -U "{{ postgres_user }}" -d "{{ postgres_db }}" -c "ALTER USER \"{{ keycloak_db_user }}\" WITH PASSWORD '\''$KC_DB_PASS'\'';" || psql -U "{{ postgres_user }}" -d "{{ postgres_db }}" -c "CREATE USER \"{{ keycloak_db_user }}\" WITH PASSWORD '\''$KC_DB_PASS'\'';"'
+        podman exec "{{ cluster_prefix }}-db" sh -c \
+          'psql -U "{{ postgres_user }}" -d "{{ postgres_db }}" -tc "SELECT 1 FROM pg_database WHERE datname='\''{{ keycloak_db_name }}'\''" | grep -q 1 || psql -U "{{ postgres_user }}" -d "{{ postgres_db }}" -c "CREATE DATABASE \"{{ keycloak_db_name }}\" OWNER \"{{ keycloak_db_user }}\";"'
+      args:
+        executable: /bin/bash
+      no_log: true
+      changed_when: false
+
+    - name: Ensure remaining Per-Service Pod systemd services are enabled and running (restart Pod when Pod, Container, or config changes)
+      ansible.builtin.systemd_service:
+        name: "{{ cluster_prefix }}_{{ item }}-pod.service"
+        state: "{{ 'restarted' if (item in changed_pods or item in changed_containers or item in changed_configs) else 'started' }}"
+        enabled: yes
+        scope: user
+      loop: "{{ songketmail_services | reject('equalto', 'db') | list }}"
+
+    - name: Ensure remaining Container systemd services are enabled and running (never restart Pod-bound container unit directly)
       ansible.builtin.systemd_service:
         name: "{{ cluster_prefix }}_{{ item }}.service"
         state: started
         enabled: yes
         scope: user
-      loop: "{{ songketmail_services }}"
+      loop: "{{ songketmail_services | reject('equalto', 'db') | list }}"
+
+    - name: Ensure Dovecot vmail owns mailbox index and cache volumes inside container
+      ansible.builtin.shell: |
+        podman exec "{{ cluster_prefix }}-dovecot" chown -R vmail:vmail /var/vmail/indexes /var/vmail/cache
+      changed_when: false
+      failed_when: false
   environment:
     XDG_RUNTIME_DIR: "/run/user/{{ songketmail_uid }}"
     DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ songketmail_uid }}/bus"

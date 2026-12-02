@@ -4,12 +4,16 @@ type: "ledger"
 title: "SongketMail Project History"
 description: "High-level milestone history for the SongketMail infrastructure and DSOM alignment."
 topics: ["history", "ledger", "milestones", "dsom"]
-timestamp: "2026-12-02T10:30:00+08:00"
+timestamp: "2026-12-02T15:30:00+08:00"
 resource: "file:///HISTORY.md"
 status: stable
 ---
 
 # Project History
+
+## 2026-12-02 — Dovecot & Roundcube OIDC/XOAUTH2 SSO via PostgreSQL-Backed Keycloak 26
+- Added `quay.io/keycloak/keycloak:26.1.4` (`KC_DB=postgres`) as a 9th Mail Data Plane per-service Pod (`14/14` total containers healthy), storing all user identities and access rules in cluster PostgreSQL (`keycloak` DB) with zero hardcoded secrets (`podman secret`).
+- Implemented Nicu Jalba's Dovecot + Keycloak SSO architecture (`XOAUTH2`/`OAUTHBEARER` OIDC token introspection + Keycloak 26 `dovecot-audience` protocol mapper + TLS-protected ROPC fallback), wired Roundcube 1.6 OIDC SSO, fixed BunkerWeb Podman `DNS_RESOLVERS` for Roundcube/Keycloak HTTPS `:8443`, and added declarative `playbooks/bootstrap_keycloak_sso.yml`.
 
 ## 2026-12-02 — Council Remediation Blueprint Phase 1D Verified (13/13 Quadlets, GitOps, RPO Drill)
 - Stabilised all **8/8 Mail Data Plane Per-Service Pods** alongside **5/5 Ops Control Plane Quadlets** (`13/13` UP & healthy) with per-daemon `UserNS=keep-id`, persistent `smallstep/secrets`, live Smallstep ACMEv2 verified over TLS from BunkerWeb, live SMTP 587 / fail-closed IMAP 143 / Rspamd / RustFS / Roundcube probes, and `aardvark-dns` across all 8 Pod aliases.

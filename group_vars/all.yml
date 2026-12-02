@@ -29,6 +29,21 @@ roundcube_image_tag: "1.6.8-apache"
 rustfs_image_tag: "1.0.0"
 rspamd_image_tag: "3.9.1"
 smallstep_image_tag: "0.26.1"
+keycloak_image_tag: "26.1.4"
+
+# Keycloak OIDC / OAuth2 SSO Settings (Backed by PostgreSQL; secrets strictly via env/Vault/podman secret)
+keycloak_realm: "songketmail"
+keycloak_public_url: "https://auth.songketmail.internal:8443"
+keycloak_db_name: "keycloak"
+keycloak_db_user: "keycloak"
+keycloak_db_password: "{{ lookup('env', 'SONGKETMAIL_KEYCLOAK_DB_PASSWORD') | default('', true) }}"
+keycloak_admin_user: "admin"
+keycloak_admin_password: "{{ lookup('env', 'SONGKETMAIL_KEYCLOAK_ADMIN_PASSWORD') | default('', true) }}"
+keycloak_dovecot_client_id: "dovecot"
+keycloak_dovecot_client_secret: "{{ lookup('env', 'SONGKETMAIL_KEYCLOAK_DOVECOT_SECRET') | default('', true) }}"
+keycloak_roundcube_client_id: "roundcube"
+keycloak_roundcube_client_secret: "{{ lookup('env', 'SONGKETMAIL_KEYCLOAK_ROUNDCUBE_SECRET') | default('', true) }}"
+dovecot_oauth2_debug: "no"
 
 # Email Security-by-Default Controls
 enable_dane: true
@@ -54,14 +69,15 @@ storage_base_path: "/var/srv/songketmail"
 
 # Service names list (modern decoupled SongketMail equivalents)
 songketmail_services:
-  - proxy
-  - postfix
-  - dovecot
   - db
-  - s3
-  - web
-  - rspamd
+  - keycloak
   - smallstep
+  - s3
+  - rspamd
+  - dovecot
+  - postfix
+  - web
+  - proxy
 
 # Subdirectories for keep-id mapping (UID/GID 2001:2001) host persistence
 songketmail_storage_dirs:
@@ -74,8 +90,10 @@ songketmail_storage_dirs:
   - "dovecot/indexes"
   - "dovecot/cache"
   - "postgres/data"
+  - "keycloak/data"
   - "rustfs/data"
   - "roundcube/config"
+  - "roundcube/custom"
   - "roundcube/db"
   - "rspamd/config"
   - "rspamd/data"

@@ -120,3 +120,32 @@ def test_proxy_quadlet_security_env_vars():
     assert "Environment=ACME_DIRECTORY_URL={{ smallstep_ca_url }}/acme/acme/directory" in proxy
     assert "Environment=ACME_CA_CERT_PATH=/etc/ssl/smallstep-certs/root_ca.crt" in proxy
     assert "Environment=jmap.songketmail.internal_USE_REVERSE_PROXY=yes" in proxy
+    assert "Environment=DNS_RESOLVERS=" in proxy
+    assert "Environment=auth.songketmail.internal_USE_REVERSE_PROXY=yes" in proxy
+
+
+def test_keycloak_and_dovecot_oauth2_sso_templates():
+    """Verifies PostgreSQL-backed Keycloak Quadlet, Dovecot OAuth2/XOAUTH2, and Roundcube SSO configs."""
+    kc = _read_file(os.path.join(QUADLET_DIR, "keycloak.container"))
+    assert "quay.io/keycloak/keycloak:" in kc
+    assert "Environment=KC_DB=postgres" in kc
+    assert "Secret={{ cluster_prefix }}_keycloak_db_password,type=env,target=KC_DB_PASSWORD" in kc
+    assert "Secret={{ cluster_prefix }}_keycloak_admin_password,type=env,target=KC_BOOTSTRAP_ADMIN_PASSWORD" in kc
+    assert "Environment=KC_HOSTNAME_BACKCHANNEL_DYNAMIC=true" in kc
+
+    dc_conf = _read_file(os.path.join(QUADLET_DIR, "dovecot.conf.j2"))
+    assert "xoauth2" in dc_conf and "oauthbearer" in dc_conf
+    assert "driver = oauth2" in dc_conf
+    assert "/etc/dovecot/dovecot-oauth2.conf.ext" in dc_conf
+
+    dc_oauth = _read_file(os.path.join(QUADLET_DIR, "dovecot-oauth2.conf.ext.j2"))
+    assert "introspection_mode = post" in dc_oauth
+    assert "/protocol/openid-connect/token/introspect" in dc_oauth
+    assert "username_attribute = email" in dc_oauth
+
+    rc_oauth = _read_file(os.path.join(QUADLET_DIR, "roundcube-oauth.inc.php.j2"))
+    assert "$config['oauth_provider'] = 'generic';" in rc_oauth
+    assert "$config['oauth_auth_type'] = 'XOAUTH2';" in rc_oauth
+
+    web = _read_file(os.path.join(QUADLET_DIR, "web.container"))
+    assert "Secret={{ cluster_prefix }}_keycloak_roundcube_secret,type=env,target=ROUNDCUBEMAIL_OAUTH_CLIENT_SECRET" in web

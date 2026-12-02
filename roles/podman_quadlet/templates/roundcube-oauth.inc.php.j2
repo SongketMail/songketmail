@@ -1,0 +1,35 @@
+<?php
+// SongketMail Roundcube Keycloak OIDC / XOAUTH2 SSO Configuration (Templated by Ansible)
+// Client secret is injected securely via ROUNDCUBEMAIL_OAUTH_CLIENT_SECRET (Podman secret).
+$config['oauth_provider'] = 'generic';
+$config['oauth_provider_name'] = 'SongketMail Keycloak SSO';
+$config['oauth_client_id'] = '{{ keycloak_roundcube_client_id | default("roundcube") }}';
+$config['oauth_auth_type'] = 'XOAUTH2';
+
+// Browser-facing authorization endpoint (via BunkerWeb TLS)
+$config['oauth_auth_uri'] = '{{ keycloak_public_url | default("https://auth.songketmail.internal:8443") }}/realms/{{ keycloak_realm | default("songketmail") }}/protocol/openid-connect/auth';
+
+// Server-to-server backchannel token & userinfo endpoints (isolated Podman network, RFC-1123 hostname)
+$config['oauth_token_uri'] = 'http://keycloak.songketmail.internal:8080/realms/{{ keycloak_realm | default("songketmail") }}/protocol/openid-connect/token';
+$config['oauth_identity_uri'] = 'http://keycloak.songketmail.internal:8080/realms/{{ keycloak_realm | default("songketmail") }}/protocol/openid-connect/userinfo';
+
+$config['oauth_scope'] = 'openid email profile';
+$config['oauth_identity_fields'] = ['email'];
+$config['oauth_verify_peer'] = false;
+$config['oauth_login_redirect'] = false;
+
+// Internal Podman IMAP/SMTP connection options (TLS over isolated cluster network)
+$config['imap_conn_options'] = [
+  'ssl' => [
+    'verify_peer' => false,
+    'verify_peer_name' => false,
+    'allow_self_signed' => true,
+  ],
+];
+$config['smtp_conn_options'] = [
+  'ssl' => [
+    'verify_peer' => false,
+    'verify_peer_name' => false,
+    'allow_self_signed' => true,
+  ],
+];

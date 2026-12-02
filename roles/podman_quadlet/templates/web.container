@@ -1,14 +1,20 @@
 [Unit]
 Description=SongketMail Webmail Client Container (Roundcube - SnappyMail recommended as a lightweight stateless alternative)
-After=network-online.target
+After=network-online.target {{ cluster_prefix }}_dovecot.service {{ cluster_prefix }}_keycloak.service
 
 [Container]
 ContainerName={{ cluster_prefix }}-web
 Image=docker.io/roundcube/roundcubemail:{{ roundcube_image_tag }}
 Pod={{ cluster_prefix }}_web.pod
 Volume={{ storage_base_path }}/roundcube/config:/var/www/html/config:Z
+Volume={{ storage_base_path }}/roundcube/custom:/var/roundcube/config:ro,Z
 Volume={{ storage_base_path }}/roundcube/db:/var/www/html/db:Z
 Environment=TZ=UTC
+Environment=ROUNDCUBEMAIL_DEFAULT_HOST=ssl://{{ cluster_prefix }}-dovecot
+Environment=ROUNDCUBEMAIL_DEFAULT_PORT=993
+Environment=ROUNDCUBEMAIL_SMTP_SERVER={{ cluster_prefix }}-postfix
+Environment=ROUNDCUBEMAIL_SMTP_PORT=587
+Secret={{ cluster_prefix }}_keycloak_roundcube_secret,type=env,target=ROUNDCUBEMAIL_OAUTH_CLIENT_SECRET
 Label=fabric_cluster={{ cluster_prefix }}
 Label=service_type=web
 

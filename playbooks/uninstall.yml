@@ -68,8 +68,9 @@
     - name: Remove Podman network and cluster secrets
       ansible.builtin.shell: |
         podman network rm "{{ podman_network_name }}" 2>/dev/null || true
-        podman secret rm "{{ cluster_prefix }}_postgres_password" 2>/dev/null || true
-        podman secret rm "{{ cluster_prefix }}_rustfs_secret_key" 2>/dev/null || true
+        for s in postgres_password rustfs_secret_key keycloak_db_password keycloak_admin_password keycloak_dovecot_secret keycloak_roundcube_secret; do
+          podman secret rm "{{ cluster_prefix }}_${s}" 2>/dev/null || true
+        done
       changed_when: true
 
     - name: Purge persistent storage using podman unshare (when purge_storage=true)

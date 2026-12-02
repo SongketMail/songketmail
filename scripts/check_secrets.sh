@@ -31,7 +31,7 @@ fi
 #    (permits empty "", Jinja2 {{ ... }} lookups, and podman secret references)
 HARDCODED_PASS=$(git grep -nEi -- '(password|passwd|secret_key|db_pass)[[:space:]]*[:=][[:space:]]*["'\'']?[^"'\''[:space:]#]+' \
   -- group_vars/ roles/ playbooks/ \
-  | grep -vE '\{\{|""|'\'''\''|type=env|target=|Secret=|podman secret|name:|msg:|#' || true)
+  | grep -vE '\{\{|""|'\'''\''|type=env|target=|Secret=|podman secret|name:|msg:|#|use_grant_password' || true)
 if [[ -n "$HARDCODED_PASS" ]]; then
   echo "ERROR: Hardcoded password or secret key detected in Ansible/Quadlet files:"
   echo "$HARDCODED_PASS"

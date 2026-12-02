@@ -1,0 +1,39 @@
+[Unit]
+Description=SongketMail Keycloak OIDC/OAuth2 Identity Provider (PostgreSQL-backed)
+After=network-online.target {{ cluster_prefix }}_db.service
+
+[Container]
+ContainerName={{ cluster_prefix }}-keycloak
+Image=quay.io/keycloak/keycloak:{{ keycloak_image_tag | default('26.1.4') }}
+Pod={{ cluster_prefix }}_keycloak.pod
+Exec=start
+Volume={{ storage_base_path }}/keycloak/data:/opt/keycloak/data:Z
+Environment=TZ=UTC
+Environment=KC_DB=postgres
+Environment=KC_DB_URL=jdbc:postgresql://{{ cluster_prefix }}-db:5432/{{ keycloak_db_name | default('keycloak') }}
+Environment=KC_DB_USERNAME={{ keycloak_db_user | default('keycloak') }}
+Secret={{ cluster_prefix }}_keycloak_db_password,type=env,target=KC_DB_PASSWORD
+Environment=KC_BOOTSTRAP_ADMIN_USERNAME={{ keycloak_admin_user | default('admin') }}
+Secret={{ cluster_prefix }}_keycloak_admin_password,type=env,target=KC_BOOTSTRAP_ADMIN_PASSWORD
+Environment=KC_HTTP_ENABLED=true
+Environment=KC_HEALTH_ENABLED=true
+Environment=KC_PROXY_HEADERS=xforwarded
+Environment=KC_HOSTNAME={{ keycloak_public_url | default('https://auth.songketmail.internal:8443') }}
+Environment=KC_HOSTNAME_BACKCHANNEL_DYNAMIC=true
+Label=fabric_cluster={{ cluster_prefix }}
+Label=service_type=keycloak
+
+LogDriver=journald
+AutoUpdate=registry
+HealthCmd=bash -c 'exec 3<>/dev/tcp/127.0.0.1/9000 && printf "GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n" >&3 && grep -q UP <&3' || exit 1
+HealthStartPeriod=60s
+HealthInterval=30s
+HealthRetries=3
+HealthOnFailure=restart
+
+[Service]
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=default.target
