@@ -395,24 +395,6 @@ def build_unified_html(filename, fm, center_content, right_sidebar_inner):
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
     <!-- Alpine.js (pinned) -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
-    <script>
-        tailwind.config = {{
-            darkMode: 'class',
-            theme: {{
-                extend: {{
-                    colors: {{
-                        brand: {{
-                            purple: '#7c3aed',
-                            green: '#10b981',
-                            orange: '#f59e0b',
-                            blue: '#2563eb',
-                            red: '#dc2626',
-                        }}
-                    }}
-                }}
-            }}
-        }}
-    </script>
     <style>
         [x-cloak] {{ display: none !important; }}
         html {{

@@ -160,10 +160,12 @@ podman secret ls
 # Retrieve the Keycloak Admin Console password (username: admin)
 podman secret inspect --showsecret --format '{{.SecretData}}' skm_fabric_keycloak_admin_password
 
-# Retrieve the demo mail user password (demo@songketmail.internal)
-podman secret inspect --showsecret --format '{{.SecretData}}' skm_fabric_demo_mail_password
+# Retrieve the PostgreSQL superuser password
+podman secret inspect --showsecret --format '{{.SecretData}}' skm_fabric_postgres_password
 ```
 {% endraw %}
+
+*(If you also run `playbooks/bootstrap_keycloak_sso.yml`, it provisions `skm_fabric_demo_mail_password` for `demo@songketmail.internal`.)*
 
 ## 📚 Governance, Multi-Tenant & Ledger
 - **Multi-Tenant Podman Grouping**: [docs/podman-namespace-deployment.md](file:///docs/podman-namespace-deployment.md)
