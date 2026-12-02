@@ -1,0 +1,11 @@
+# SongketMail Baseline Postfix Configuration (Templated by Ansible)
+myhostname = mail.songketmail.internal
+mydomain = songketmail.internal
+myorigin = $mydomain
+inet_interfaces = all
+inet_protocols = ipv4
+smtpd_tls_security_level = may
+smtp_tls_security_level = may
+smtpd_milters = inet:{{ cluster_prefix }}-rspamd:11332
+non_smtpd_milters = $smtpd_milters
+milter_default_action = accept

@@ -2,9 +2,9 @@
 # Global configuration variables for SongketMail fabric deployment
 
 # Environment constraints toggle
-# Set to true when running inside unprivileged environments/sandboxes (like Google Jules)
-# to bypass OS kernel tuning, system user/group creation, and other privileged tasks.
-is_limited_environment: true
+# Defaults to false for real OS / production deployments (Council verdict 2026-12-02).
+# Pass `-e is_limited_environment=true` explicitly for unprivileged sandbox CI.
+is_limited_environment: false
 
 # Fabric Isolation settings
 cluster_prefix: "songketmail"
@@ -21,6 +21,7 @@ songketmail_home: "/home/{{ songketmail_user }}"
 vm_max_map_count_value: 262144
 
 # Container Image Tags (Security Hardening: avoid :latest tags)
+postgres_image_tag: "16-alpine"
 bunkerweb_image_tag: "1.6.13"
 postfix_image_tag: "3.9.0"
 dovecot_image_tag: "2.3.21.1"
@@ -41,10 +42,12 @@ jmap_port: 8443
 dkim_key_bits: 2048
 dkim_rotation_days: 90
 
-# Database Configuration & Credentials
+# Database & S3 Configuration (Secrets MUST come from Ansible Vault or environment, never hardcoded in Git)
 postgres_user: "mail_admin"
-postgres_password: "super_secure_db_pass"
+postgres_password: "{{ lookup('env', 'SONGKETMAIL_POSTGRES_PASSWORD') | default('', true) }}"
 postgres_db: "mailserver"
+rustfs_access_key: "rustfs_admin"
+rustfs_secret_key: "{{ lookup('env', 'SONGKETMAIL_RUSTFS_SECRET_KEY') | default('', true) }}"
 
 # Storage Base
 storage_base_path: "/var/srv/songketmail"
@@ -77,5 +80,6 @@ songketmail_storage_dirs:
   - "rspamd/config"
   - "rspamd/data"
   - "smallstep/config"
+  - "smallstep/certs"
   - "smallstep/config/certs"
   - "smallstep/data"

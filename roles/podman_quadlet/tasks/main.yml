@@ -7,6 +7,18 @@
     state: directory
     mode: '0700'
 
+- name: Pre-template baseline Postfix main.cf into sovereign host storage
+  ansible.builtin.template:
+    src: main.cf.j2
+    dest: "{{ storage_base_path }}/postfix/config/main.cf"
+    mode: '0640'
+
+- name: Pre-template baseline Dovecot dovecot.conf into sovereign host storage
+  ansible.builtin.template:
+    src: dovecot.conf.j2
+    dest: "{{ storage_base_path }}/dovecot/config/dovecot.conf"
+    mode: '0640'
+
 - name: Deploy Cluster Network Quadlet definition
   ansible.builtin.template:
     src: skm_network.network
@@ -20,11 +32,26 @@
     mode: '0644'
   loop: "{{ songketmail_services }}"
 
-- name: Ensure Podman secret for PostgreSQL password exists
+- name: Ensure Podman secrets exist for PostgreSQL and RustFS (never silently regenerate existing secrets)
   ansible.builtin.shell: |
-    printf '%s' "{{ postgres_password }}" | podman secret create --replace "{{ cluster_prefix }}_postgres_password" -
-  become: yes
-  become_user: "{{ songketmail_user }}"
+    set -euo pipefail
+    SECRET_NAME="{{ item.name }}"
+    SECRET_VAL="{{ item.value }}"
+    if [ -n "$SECRET_VAL" ]; then
+      printf '%s' "$SECRET_VAL" | podman secret create --replace "$SECRET_NAME" -
+    elif podman secret exists "$SECRET_NAME"; then
+      exit 0
+    elif [ "{{ auto_generate_secrets | default(false) | bool | lower }}" = "true" ]; then
+      openssl rand -base64 32 | tr -d '\n' | podman secret create "$SECRET_NAME" -
+    else
+      echo "ERROR: Podman secret $SECRET_NAME is missing and no Vault/env value was provided (pass env var or -e auto_generate_secrets=true)." >&2
+      exit 1
+    fi
+  args:
+    executable: /bin/bash
+  loop:
+    - { name: "{{ cluster_prefix }}_postgres_password", value: "{{ postgres_password }}" }
+    - { name: "{{ cluster_prefix }}_rustfs_secret_key", value: "{{ rustfs_secret_key }}" }
   environment:
     XDG_RUNTIME_DIR: "/run/user/{{ songketmail_uid }}"
   no_log: true

@@ -15,6 +15,7 @@ Label=service_type=rspamd
 LogDriver=journald
 AutoUpdate=registry
 HealthCmd=rspamadm control stat || exit 1
+HealthStartPeriod=60s
 HealthInterval=30s
 HealthRetries=3
 HealthOnFailure=restart

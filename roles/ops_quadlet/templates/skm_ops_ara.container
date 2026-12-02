@@ -1,0 +1,36 @@
+[Unit]
+Description=SongketMail Ops ARA Ansible Records API
+After=network-online.target skm_ops_postgres.service
+Requires=skm_ops_postgres.service
+
+[Container]
+ContainerName=skm-ara
+Image=docker.io/recordsansible/ara-api:latest
+Network=skm_ops_net.network
+NetworkAlias=skm-ara
+PublishPort=127.0.0.1:8000:8000
+Volume={{ ops_storage_base }}/ara:/opt/ara:Z
+Environment=TZ=UTC
+Environment='ARA_ALLOWED_HOSTS=["127.0.0.1","localhost","::1","skm-ara","ara.songketmail.internal"]'
+Environment=ARA_DATABASE_ENGINE=django.db.backends.postgresql
+Environment=ARA_DATABASE_NAME=ara
+Environment=ARA_DATABASE_USER=ara
+Secret=skm_ops_db_password,type=env,target=ARA_DATABASE_PASSWORD
+Environment=ARA_DATABASE_HOST=skm-ops-postgres
+Environment=ARA_DATABASE_PORT=5432
+Label=fabric_cluster=skm_ops
+Label=service_type=ops-ara
+LogDriver=journald
+AutoUpdate=registry
+HealthCmd=curl -sf http://localhost:8000/api/v1/ || exit 1
+HealthStartPeriod=30s
+HealthInterval=30s
+HealthRetries=3
+HealthOnFailure=restart
+
+[Service]
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=default.target

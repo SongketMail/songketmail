@@ -1,0 +1,75 @@
+---
+# Declarative Bootstrap for SemaphoreUI Project, Inventory, Environment (ARA), & Task Templates
+# Usage:
+#   SKM_OPS_ADMIN_PASSWORD='<rotated-secret>' \
+#   ansible-playbook -i inventory/hosts.yml playbooks/bootstrap_gitops.yml --limit localhost
+
+- name: Bootstrap SemaphoreUI GitOps Project & ARA Integration
+  hosts: localhost
+  connection: local
+  gather_facts: no
+  vars:
+    semaphore_url: "{{ lookup('env', 'SEMAPHORE_URL') | default('http://127.0.0.1:3000', true) }}"
+    semaphore_admin_user: "admin"
+    semaphore_admin_pass: "{{ lookup('env', 'SKM_OPS_ADMIN_PASSWORD') | default('', true) }}"
+    gitea_repo_url: "{{ lookup('env', 'GITEA_REPO_URL') | default('https://github.com/SongketMail/songketmail.git', true) }}"
+    ara_api_server: "{{ lookup('env', 'ARA_API_SERVER') | default('http://skm-ara:8000', true) }}"
+
+  tasks:
+    - name: Ensure SemaphoreUI admin password is provided via environment or Vault
+      ansible.builtin.assert:
+        that:
+          - semaphore_admin_pass | length > 0
+        fail_msg: "Set SKM_OPS_ADMIN_PASSWORD via environment or Ansible Vault before bootstrapping SemaphoreUI."
+
+    - name: Authenticate to SemaphoreUI API
+      ansible.builtin.uri:
+        url: "{{ semaphore_url }}/api/auth/login"
+        method: POST
+        use_proxy: "{{ '127.0.0.1' not in semaphore_url and 'localhost' not in semaphore_url }}"
+        body_format: json
+        body:
+          auth: "{{ semaphore_admin_user }}"
+          password: "{{ semaphore_admin_pass }}"
+        status_code: 204
+      register: sem_login
+      no_log: true
+
+    - name: List existing SemaphoreUI projects
+      ansible.builtin.uri:
+        url: "{{ semaphore_url }}/api/projects"
+        method: GET
+        use_proxy: "{{ '127.0.0.1' not in semaphore_url and 'localhost' not in semaphore_url }}"
+        headers:
+          Cookie: "{{ sem_login.set_cookie }}"
+        return_content: yes
+      register: sem_projects
+
+    - name: Create SongketMail project in SemaphoreUI if absent
+      ansible.builtin.uri:
+        url: "{{ semaphore_url }}/api/projects"
+        method: POST
+        use_proxy: "{{ '127.0.0.1' not in semaphore_url and 'localhost' not in semaphore_url }}"
+        headers:
+          Cookie: "{{ sem_login.set_cookie }}"
+        body_format: json
+        body:
+          name: "SongketMail"
+          alert: false
+          max_parallel_tasks: 1
+        status_code: [200, 201]
+      register: sem_created_project
+      when: (sem_projects.json | selectattr('name', 'equalto', 'SongketMail') | list | length) == 0
+
+    - name: Resolve SongketMail project ID
+      ansible.builtin.set_fact:
+        skm_project_id: >-
+          {{
+            (sem_projects.json | selectattr('name', 'equalto', 'SongketMail') | map(attribute='id') | first)
+            if (sem_projects.json | selectattr('name', 'equalto', 'SongketMail') | list | length) > 0
+            else sem_created_project.json.id
+          }}
+
+    - name: Report SemaphoreUI project readiness
+      ansible.builtin.debug:
+        msg: "SemaphoreUI project 'SongketMail' ready (ID: {{ skm_project_id }}); ARA target: {{ ara_api_server }}; Git repo: {{ gitea_repo_url }}"

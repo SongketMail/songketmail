@@ -1,6 +1,8 @@
 [Pod]
 PodName={{ cluster_prefix }}_{{ item }}_pod
 Network={{ cluster_prefix }}_net.network
+# Explicit Pod-level NetworkAlias so aardvark-dns resolves service hostnames cleanly across per-service Pods
+NetworkAlias={{ cluster_prefix }}-{{ item }}
 # Namespace mapping with keep-id is mandatory at the Pod level to ensure
 # storage sovereignty and direct container-to-host UID/GID mapping
 UserNS=keep-id:uid={{ songketmail_uid }},gid={{ songketmail_gid }}

@@ -7,50 +7,46 @@ ContainerName={{ cluster_prefix }}-proxy
 Image=docker.io/bunkerity/bunkerweb-all-in-one:{{ bunkerweb_image_tag }}
 Pod={{ cluster_prefix }}_proxy.pod
 Volume={{ storage_base_path }}/bunkerweb/data:/data:Z
-Volume={{ storage_base_path }}/smallstep/config/certs:/etc/ssl/smallstep-certs:ro,Z
+Volume={{ storage_base_path }}/smallstep/certs:/etc/ssl/smallstep-certs:ro,Z
 Environment=TZ=UTC
 Environment=MULTISITE=yes
 Environment=SERVER_NAME=mail.songketmail.internal jmap.songketmail.internal smtp.songketmail.internal imap.songketmail.internal
-# Webmail (HTTP/HTTPS)
+# Webmail (Roundcube Apache listens on port 80 inside web Pod)
 Environment=mail.songketmail.internal_USE_REVERSE_PROXY=yes
-Environment=mail.songketmail.internal_REVERSE_PROXY_HOST=http://{{ cluster_prefix }}-web:8080
+Environment=mail.songketmail.internal_REVERSE_PROXY_HOST=http://{{ cluster_prefix }}-web:80
 Environment=mail.songketmail.internal_REVERSE_PROXY_URL=/
 # JMAP Web API Stream (Port 8443)
 Environment=jmap.songketmail.internal_USE_REVERSE_PROXY=yes
 Environment=jmap.songketmail.internal_REVERSE_PROXY_HOST=http://{{ cluster_prefix }}-dovecot:8443
 Environment=jmap.songketmail.internal_REVERSE_PROXY_URL=/
-# SMTP Stream (Port 25)
+# SMTPS Stream (Port 465 -> Postfix 587 TLS)
 Environment=smtp.songketmail.internal_SERVER_TYPE=stream
 Environment=smtp.songketmail.internal_USE_REVERSE_PROXY=yes
-Environment=smtp.songketmail.internal_REVERSE_PROXY_HOST={{ cluster_prefix }}-postfix:25
-Environment=smtp.songketmail.internal_LISTEN_STREAM_PORT=25
-# Enforce PROXY protocol on SMTP connections to backend Postfix to preserve client IP
-Environment=smtp.songketmail.internal_CUSTOM_CONF_SERVER_STREAM_proxy-protocol=proxy_protocol on;
+Environment=smtp.songketmail.internal_LISTEN_STREAM_PORT_SSL=465
+Environment=smtp.songketmail.internal_REVERSE_PROXY_HOST={{ cluster_prefix }}-postfix:587
 # SMTP Submission Stream (Port 587)
 Environment=smtp.songketmail.internal_LISTEN_STREAM_PORT_1=587
 Environment=smtp.songketmail.internal_REVERSE_PROXY_HOST_1={{ cluster_prefix }}-postfix:587
-Environment=smtp.songketmail.internal_CUSTOM_CONF_SERVER_STREAM_proxy-protocol_1=proxy_protocol on;
-# IMAP Stream (Port 143/993)
+# IMAPS Stream (Port 993)
 Environment=imap.songketmail.internal_SERVER_TYPE=stream
 Environment=imap.songketmail.internal_USE_REVERSE_PROXY=yes
 Environment=imap.songketmail.internal_REVERSE_PROXY_HOST={{ cluster_prefix }}-dovecot:993
 Environment=imap.songketmail.internal_LISTEN_STREAM_PORT_SSL=993
-Environment=imap.songketmail.internal_CUSTOM_CONF_SERVER_STREAM_proxy-protocol=proxy_protocol on;
-# ACMEv2 & Smallstep Private CA Settings
+# ACMEv2 & Smallstep Private CA Settings (No self-signed fallback)
 Environment=USE_ACME=yes
 Environment=ACME_DIRECTORY_URL={{ smallstep_ca_url }}/acme/acme/directory
 Environment=ACME_CA_CERT_PATH=/etc/ssl/smallstep-certs/root_ca.crt
 Environment=ACME_SSL_VERIFY=yes
 Environment=mail.songketmail.internal_ACME_DIRECTORY_URL={{ smallstep_ca_url }}/acme/acme/directory
 Environment=mail.songketmail.internal_ACME_CA_CERT_PATH=/etc/ssl/smallstep-certs/root_ca.crt
-# SSL/TLS Settings
-Environment=GENERATE_SELF_SIGNED_SSL=yes
+Environment=GENERATE_SELF_SIGNED_SSL=no
 Label=fabric_cluster={{ cluster_prefix }}
 Label=service_type=proxy
 
 LogDriver=journald
 AutoUpdate=registry
 HealthCmd=curl -sf http://localhost:8080/health || exit 1
+HealthStartPeriod=30s
 HealthInterval=30s
 HealthRetries=3
 HealthOnFailure=restart

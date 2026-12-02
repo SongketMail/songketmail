@@ -1,0 +1,39 @@
+[Unit]
+Description=SongketMail Ops SemaphoreUI Ansible Orchestrator
+After=network-online.target skm_ops_postgres.service
+Requires=skm_ops_postgres.service
+
+[Container]
+ContainerName=skm-semaphore
+Image=docker.io/semaphoreui/semaphore:latest
+Network=skm_ops_net.network
+NetworkAlias=skm-semaphore
+PublishPort=127.0.0.1:3000:3000
+Volume={{ ops_storage_base }}/semaphore:/var/lib/semaphore:Z
+Environment=TZ=UTC
+Environment=SEMAPHORE_DB_DIALECT=postgres
+Environment=SEMAPHORE_DB_HOST=skm-ops-postgres
+Environment=SEMAPHORE_DB_PORT=5432
+Environment=SEMAPHORE_DB_USER=semaphore
+Environment=SEMAPHORE_DB_NAME=semaphore
+Secret=skm_ops_db_password,type=env,target=SEMAPHORE_DB_PASS
+Environment=SEMAPHORE_ADMIN=admin
+Secret=skm_ops_admin_password,type=env,target=SEMAPHORE_ADMIN_PASSWORD
+Environment=SEMAPHORE_ADMIN_NAME=Admin
+Environment=SEMAPHORE_ADMIN_EMAIL=admin@songketmail.internal
+Label=fabric_cluster=skm_ops
+Label=service_type=ops-semaphore
+LogDriver=journald
+AutoUpdate=registry
+HealthCmd=curl -sf http://localhost:3000/api/ping || exit 1
+HealthStartPeriod=30s
+HealthInterval=30s
+HealthRetries=3
+HealthOnFailure=restart
+
+[Service]
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=default.target

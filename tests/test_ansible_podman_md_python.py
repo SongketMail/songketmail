@@ -169,6 +169,8 @@ def test_podman_quadlet_sections_and_syntax():
     assert len(quadlet_files) > 0, "No Podman Quadlet template files found."
 
     for filepath in quadlet_files:
+        if filepath.endswith('.j2'):
+            continue
         with open(filepath, encoding='utf-8') as f:
             content = f.read()
 
@@ -204,7 +206,7 @@ def test_podman_quadlet_no_hardcoded_passwords():
     quadlet_files = get_quadlet_files()
     assert len(quadlet_files) > 0, "No Podman Quadlet template files found."
 
-    password_env_pattern = re.compile(r'Environment=.*PASSWORD=(?!\{\{)(.+)', re.IGNORECASE)
+    password_env_pattern = re.compile(r'Environment=.*(PASSWORD|SECRET_KEY)=(?!\{\{)(.+)', re.IGNORECASE)
 
     violations = []
     for filepath in quadlet_files:

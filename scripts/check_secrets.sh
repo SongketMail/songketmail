@@ -3,7 +3,7 @@
 # Usage: ./scripts/check_secrets.sh
 set -euo pipefail
 
-echo "Scanning tracked files for secrets, tokens, and private keys..."
+echo "Scanning tracked files for secrets, tokens, hardcoded passwords, and private keys..."
 
 FOUND=0
 
@@ -27,9 +27,20 @@ if [[ -n "$TRACKED_SENSITIVE" ]]; then
   FOUND=1
 fi
 
+# 4. Check for hardcoded passwords/secret keys in Ansible vars, roles, and playbooks
+#    (permits empty "", Jinja2 {{ ... }} lookups, and podman secret references)
+HARDCODED_PASS=$(git grep -nEi -- '(password|passwd|secret_key|db_pass)[[:space:]]*[:=][[:space:]]*["'\'']?[^"'\''[:space:]#]+' \
+  -- group_vars/ roles/ playbooks/ \
+  | grep -vE '\{\{|""|'\'''\''|type=env|target=|Secret=|podman secret|name:|msg:|#' || true)
+if [[ -n "$HARDCODED_PASS" ]]; then
+  echo "ERROR: Hardcoded password or secret key detected in Ansible/Quadlet files:"
+  echo "$HARDCODED_PASS"
+  FOUND=1
+fi
+
 if [[ "$FOUND" -ne 0 ]]; then
   echo "Secret scan FAILED. Remove sensitive data before pushing."
   exit 1
 fi
 
-echo "Secret scan PASSED: No credentials, tokens, or private keys found in tracked files."
+echo "Secret scan PASSED: No credentials, tokens, hardcoded passwords, or private keys found in tracked files."

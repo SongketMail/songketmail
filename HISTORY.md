@@ -4,12 +4,17 @@ type: "ledger"
 title: "SongketMail Project History"
 description: "High-level milestone history for the SongketMail infrastructure and DSOM alignment."
 topics: ["history", "ledger", "milestones", "dsom"]
-timestamp: "2026-12-01T10:38:15+08:00"
+timestamp: "2026-12-02T10:00:00+08:00"
 resource: "file:///HISTORY.md"
 status: stable
 ---
 
 # Project History
+
+## 2026-12-02 — Council Remediation Blueprint Phases 1A–1C Implemented
+- Eliminated hardcoded passwords from Git, widened `scripts/check_secrets.sh`, pinned `postgres:16-alpine` + `/var/lib/postgresql/data:Z`, added `Restart haproxy` handler, fixed `ansible.cfg` (`become = False` + `ara_default`), and restored `is_limited_environment: false`.
+- Hardened mail runtime and TLS (`smallstep/certs` volume mounts, per-service Pod `NetworkAlias`, BunkerWeb `web:80` + TLS streams `465`/`587`/`993`, `s3.container` Podman secret, pre-templated `main.cf.j2` & `dovecot.conf.j2`, and `rspamd` `HealthStartPeriod=60s`).
+- Migrated the Ops Control Plane (`skm-ops-postgres`, `skm-gitea`, `skm-semaphore`, `skm-ara`, `skm-grafana`) from imperative `podman run` to reboot-safe rootless systemd Quadlets (`roles/ops_quadlet/`) with declarative SemaphoreUI bootstrap (`playbooks/bootstrap_gitops.yml`).
 
 ## 2026-12-02 — Full 19-Member Council of High Intelligence Architecture & Cluster Audit
 - Convened all 19 Council members across 3 rounds (`57/57` live seats, anonymised Round 2 cross-examination, Agreement Check on `taleb`/`karpathy`/`musashi`, non-deliberating Pro Chairman, and Consolidator Audit).

@@ -1,0 +1,128 @@
+---
+# Rootless Podman Quadlet Deployment for SongketMail Ops Control Plane
+# Services: skm-ops-postgres, skm-gitea, skm-semaphore, skm-ara, skm-grafana
+
+- name: Ensure ops persistent storage parent directory exists
+  ansible.builtin.file:
+    path: "{{ ops_storage_base }}"
+    state: directory
+    mode: '0700'
+
+- name: Ensure ops persistent storage directories exist
+  ansible.builtin.file:
+    path: "{{ ops_storage_base }}/{{ item.dir }}"
+    state: directory
+    mode: "{{ item.mode }}"
+  loop:
+    - { dir: "postgres", mode: "0700" }
+    - { dir: "gitea", mode: "0755" }
+    - { dir: "semaphore", mode: "0700" }
+    - { dir: "ara", mode: "0700" }
+    - { dir: "grafana", mode: "0700" }
+
+- name: Ensure rootless systemd Quadlet directory exists
+  ansible.builtin.file:
+    path: "{{ ops_user_home }}/.config/containers/systemd"
+    state: directory
+    mode: '0700'
+
+- name: Ensure Ops Podman secrets exist (from Vault/env or generated once if auto_generate_secrets=true)
+  ansible.builtin.shell: |
+    set -euo pipefail
+    SECRET_NAME="{{ item.name }}"
+    SECRET_VAL="{{ item.value }}"
+    if [ -n "$SECRET_VAL" ]; then
+      printf '%s' "$SECRET_VAL" | podman secret create --replace "$SECRET_NAME" - >/dev/null
+      echo "changed"
+    elif podman secret exists "$SECRET_NAME"; then
+      exit 0
+    elif [ "{{ auto_generate_secrets | default(false) | bool | lower }}" = "true" ]; then
+      openssl rand -base64 24 | tr -d '\n/+=' | podman secret create "$SECRET_NAME" - >/dev/null
+      echo "changed"
+    else
+      echo "ERROR: Podman secret $SECRET_NAME is missing and no Vault/env value provided (pass env var or -e auto_generate_secrets=true)." >&2
+      exit 1
+    fi
+  args:
+    executable: /bin/bash
+  loop:
+    - { name: "skm_ops_db_password", value: "{{ ops_db_password }}" }
+    - { name: "skm_ops_admin_password", value: "{{ ops_admin_password }}" }
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ops_user_uid }}"
+  register: ops_secret_result
+  no_log: true
+  changed_when: "'changed' in (ops_secret_result.stdout | default(''))"
+  when: not (is_limited_environment | default(false) | bool)
+
+- name: Deploy Ops Network Quadlet unit
+  ansible.builtin.template:
+    src: skm_ops_net.network
+    dest: "{{ ops_user_home }}/.config/containers/systemd/skm_ops_net.network"
+    mode: '0644'
+
+- name: Deploy Ops Container Quadlet units
+  ansible.builtin.template:
+    src: "skm_ops_{{ item }}.container"
+    dest: "{{ ops_user_home }}/.config/containers/systemd/skm_ops_{{ item }}.container"
+    mode: '0644'
+  loop:
+    - postgres
+    - gitea
+    - semaphore
+    - ara
+    - grafana
+  register: ops_quadlet_units
+
+- name: Reload user systemd and start Ops PostgreSQL first
+  vars:
+    changed_ops_units: "{{ ops_quadlet_units.results | default([]) | selectattr('changed') | map(attribute='item') | list }}"
+  block:
+    - name: Reload user systemd daemon
+      ansible.builtin.systemd_service:
+        daemon_reload: yes
+        scope: user
+
+    - name: Enable and start skm_ops_postgres.service
+      ansible.builtin.systemd_service:
+        name: skm_ops_postgres.service
+        state: "{{ 'restarted' if 'postgres' in changed_ops_units else 'started' }}"
+        enabled: yes
+        scope: user
+
+    - name: Wait for skm-ops-postgres to accept connections
+      ansible.builtin.shell: |
+        for i in $(seq 1 30); do
+          podman exec skm-ops-postgres pg_isready -U postgres && exit 0
+          sleep 1
+        done
+        exit 1
+      changed_when: false
+
+    - name: Ensure gitea, semaphore, and ara roles and databases exist in skm-ops-postgres
+      ansible.builtin.shell: |
+        set -euo pipefail
+        for db in gitea semaphore ara; do
+          podman exec skm-ops-postgres sh -c "psql -U postgres -tc \"SELECT 1 FROM pg_roles WHERE rolname='${db}'\" | grep -q 1 || psql -U postgres -c \"CREATE USER ${db} WITH PASSWORD '\$POSTGRES_PASSWORD';\""
+          podman exec skm-ops-postgres sh -c "psql -U postgres -tc \"SELECT 1 FROM pg_database WHERE datname='${db}'\" | grep -q 1 || psql -U postgres -c \"CREATE DATABASE ${db} OWNER ${db};\""
+        done
+      args:
+        executable: /bin/bash
+      no_log: true
+      changed_when: false
+
+    - name: Enable and start Gitea, SemaphoreUI, ARA, and Grafana Quadlet services
+      ansible.builtin.systemd_service:
+        name: "skm_ops_{{ item }}.service"
+        state: "{{ 'restarted' if item in changed_ops_units else 'started' }}"
+        enabled: yes
+        scope: user
+      loop:
+        - gitea
+        - semaphore
+        - ara
+        - grafana
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ops_user_uid }}"
+    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ ops_user_uid }}/bus"
+  when: not (is_limited_environment | default(false) | bool)

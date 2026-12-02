@@ -1,0 +1,25 @@
+# SongketMail Baseline Dovecot Configuration (Templated by Ansible)
+protocols = imap lmtp
+listen = *
+log_path = /dev/stderr
+info_log_path = /dev/stdout
+ssl = no
+mail_location = maildir:/var/vmail/indexes/%n
+# Fail-closed baseline passdb until PostgreSQL SQL auth is wired in Phase 1D
+passdb {
+  driver = static
+  deny = yes
+}
+userdb {
+  driver = static
+  args = uid=vmail gid=vmail home=/var/vmail/indexes/%n
+}
+service imap-login {
+  inet_listener imap {
+    port = 143
+  }
+  inet_listener imaps {
+    port = 993
+    ssl = no
+  }
+}

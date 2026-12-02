@@ -8,8 +8,8 @@ Image=docker.io/rustfs/rustfs:{{ rustfs_image_tag }}
 Pod={{ cluster_prefix }}_s3.pod
 Volume={{ storage_base_path }}/rustfs/data:/data:Z
 Environment=TZ=UTC
-Environment=RUSTFS_ACCESS_KEY=rustfs_admin
-Environment=RUSTFS_SECRET_KEY=rustfs_secure_pass
+Environment=RUSTFS_ACCESS_KEY={{ rustfs_access_key | default('rustfs_admin') }}
+Secret={{ cluster_prefix }}_rustfs_secret_key,type=env,target=RUSTFS_SECRET_KEY
 Environment=RUSTFS_VOLUMES=/data
 Environment=RUSTFS_ADDRESS=:9000
 Environment=RUSTFS_CONSOLE_ADDRESS=:9001
@@ -19,6 +19,7 @@ Label=service_type=s3
 LogDriver=journald
 AutoUpdate=registry
 HealthCmd=curl -sf http://localhost:9000/health || exit 1
+HealthStartPeriod=15s
 HealthInterval=30s
 HealthRetries=3
 HealthOnFailure=restart

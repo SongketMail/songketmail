@@ -1,0 +1,5 @@
+[Network]
+NetworkName={{ ops_network }}
+Subnet={{ ops_network_subnet }}
+Internal=false
+Label=fabric_cluster=skm_ops

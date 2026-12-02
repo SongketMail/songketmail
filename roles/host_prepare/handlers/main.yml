@@ -1,0 +1,9 @@
+---
+# Handlers for host_prepare role
+
+- name: Restart haproxy
+  ansible.builtin.service:
+    name: haproxy
+    state: restarted
+  become: yes
+  when: not (is_limited_environment | default(false) | bool)

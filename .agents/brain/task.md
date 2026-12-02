@@ -1,47 +1,52 @@
 ---
-okf_version: "0.1"
+okf_version: "0.2"
 type: "task_tracker"
 title: "Active Task Tracker & Milestones"
-timestamp: 2026-10-31T17:30:00Z
-topics: [dsom, task, brain, milestones, jules_history, antigravity]
+description: "Live milestone and remediation progress tracker for SongketMail single-node stabilisation and cluster readiness."
+resource: "file:///.agents/brain/task.md"
+timestamp: "2026-12-02T10:00:00+08:00"
+topics: [dsom, task, brain, milestones, council, remediation, antigravity]
+status: stable
 ---
 
 # 📋 Active Task Tracker & Milestones
 
 ---
 
-## 🎯 Current Milestone: Podman Infrastructure Hardening & Reliability Plan
+## 🎯 Current Milestone: Council Audit Remediation Blueprint (Option A — Stabilise Single Node First)
 
-### Phase 1: Security & Secrets Hardening
-- [ ] Replace plaintext `POSTGRES_PASSWORD` (and S3/service credentials) with `podman secret` + Quadlet `Secret=` directives.
-- [ ] Add `DropCapability=ALL` (with minimal required caps) and `ReadOnly=true` + `Tmpfs=/tmp` where applicable.
-- [ ] Standardise `:Z` / `:U` volume flags across all `.container` templates.
+### Phase 1A: Critical Fixes & Hygiene (Completed)
+- [x] Eliminate hardcoded passwords from `group_vars/all.yml` and widen `scripts/check_secrets.sh`.
+- [x] Restore `postgres:16-alpine` paired with `/var/lib/postgresql/data:Z` in `db.container`.
+- [x] Add missing `roles/host_prepare/handlers/main.yml` (`Restart haproxy`).
+- [x] Add `ansible.posix` and `community.general` to `playbooks/requirements.yml`.
+- [x] Remove global `become = True` from `ansible.cfg`, configure `ara_default` callback, and default `is_limited_environment: false`.
 
-### Phase 2: Reliability & Self-Healing Quadlets
-- [ ] Add `HealthCmd=`, `HealthInterval=30s`, `HealthRetries=3`, and `HealthOnFailure=restart` to all 8 `.container` templates.
-- [ ] Add `[Service] Restart=on-failure` and `RestartSec=5s` to all Quadlet units.
-- [ ] Add `AutoUpdate=registry` to pinned image tags for `podman auto-update` support.
+### Phase 1B: Runtime & TLS Hardening (Completed)
+- [x] Mount `smallstep/certs` in `smallstep.container` and `proxy.container` and disable `GENERATE_SELF_SIGNED_SSL`.
+- [x] Add explicit `NetworkAlias` on per-service Pods (`skm_service_pod.pod`).
+- [x] Fix BunkerWeb upstream (`web:80`) and align TLS mail streams (`465`/`587`/`993`).
+- [x] Migrate `s3.container` secret key to `podman secret`.
+- [x] Pre-template `main.cf.j2` and `dovecot.conf.j2` before container boot and stop overriding `boky/postfix` entrypoint.
+- [x] Add `HealthStartPeriod=60s` to `rspamd.container`.
 
-### Phase 3: Multi-Tenant & Network Isolation
-- [ ] Verify `Label=fabric_cluster={{ cluster_prefix }}` and `Label=service_type=...` across all `.pod`, `.network`, and `.container` templates.
-- [ ] Enforce `net.ipv4.ip_unprivileged_port_start=80` in `roles/host_prepare/` (guarded by `not is_limited_environment`).
+### Phase 1C: Reboot-Safe Ops Quadlets & GitOps Bootstrap (Completed)
+- [x] Convert `playbooks/deploy_ops_stack.yml` to rootless systemd Quadlets (`roles/ops_quadlet/`) for `skm-ops-postgres`, `skm-gitea`, `skm-semaphore`, `skm-ara`, and `skm-grafana`.
+- [x] Create declarative `playbooks/bootstrap_gitops.yml` for SemaphoreUI + ARA integration.
+- [x] Verify all 5 Ops Quadlets live, ARA live playbook recording, widened `check_secrets.sh`, and `pytest` suite.
 
-### Phase 4: Observability & Testing
-- [ ] Configure `LogDriver=journald` in Quadlet templates.
-- [ ] Add Quadlet syntax & unit tests in `tests/` (`podman-systemd-generator --dryrun` / template validation).
-
----
-
-## ✅ Completed Milestone: Google Jules Historical Export & Antigravity Transition Sync
-- [x] Resolve context manager syntax error in `tests/test_playwright_e2e.py`.
-- [x] Verify Playwright E2E and pytest test suite pass rate (681+ tests passing).
-- [x] Export connected source metadata, setup scripts, and test command to `.agents/brain/jules_history/sources.json` and `repos/`.
-- [x] Export all 58 operational memories to `.agents/brain/jules_history/repos/.../memories.json` and `memories.md`.
-- [x] Archive all 30 historical Google Jules sessions into `.agents/brain/jules_history/sessions.json` and `sessions_catalog.md`.
-- [x] Synchronize DSOM Palace Brain manifests (`active_context_manifest.md`, `checkpoint_summary.txt`, `task.md`, `walkthrough.md`).
-- [x] Register Jules Historical Archive in `.agents/AGENTS.md` and `.agents/skills/jules-agent-protocol/SKILL.md`.
-- [x] Perform final code health and linting checks.
+### Phase 1D: End-to-End Mail Verification & Soak Gate (Next)
+- [ ] Run full single-node mail stack (`db`, `s3`, `smallstep`, `rspamd`, `postfix`, `dovecot`, `web`, `proxy`) with Smallstep cert issuance (`step-ca` ACME/provisioner) and zero self-signed certs.
+- [ ] Provision Gitea sovereign mirror + dual-remote push hooks and SemaphoreUI inventory/environment/task templates.
+- [ ] Execute 14-day soak test, backup/restore drill, and SMTP/IMAP/DKIM/DMARC/SPF verification before Phase 2 clustering.
 
 ---
-*Deep State of Mind (DSOM) For My AI Protocol | Harisfazillah Jamel (LinuxMalaysia) | 2026-10-31*
+
+## ✅ Completed Milestones
+- [x] **2026-12-02**: 19-Member Council of High Intelligence Architecture & Cluster Audit (`19.50/19.50`, Option A).
+- [x] **2026-12-01**: Podman 5.7.0 Quadlet Hardening, OKF v0.2 Upgrade, DSOM Palace Alignment.
+- [x] **2026-10-31**: Google Jules Historical Export & Antigravity Transition Sync.
+
+---
+*Deep State of Mind (DSOM) For My AI Protocol | Harisfazillah Jamel (LinuxMalaysia) | 2026-12-02*
 *Standard: UK English | DBP-standard Bahasa Melayu Malaysia (Piawai) | GNU General Public License v3.0*

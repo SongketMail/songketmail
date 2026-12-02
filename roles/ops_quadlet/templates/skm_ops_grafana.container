@@ -1,0 +1,31 @@
+[Unit]
+Description=SongketMail Ops Grafana Observability UI
+After=network-online.target
+
+[Container]
+ContainerName=skm-grafana
+Image=docker.io/grafana/grafana:latest
+UserNS=keep-id:uid=472,gid=472
+Network=skm_ops_net.network
+NetworkAlias=skm-grafana
+PublishPort=127.0.0.1:8088:3000
+Volume={{ ops_storage_base }}/grafana:/var/lib/grafana:Z
+Environment=TZ=UTC
+Environment=GF_SECURITY_ADMIN_USER=admin
+Secret=skm_ops_admin_password,type=env,target=GF_SECURITY_ADMIN_PASSWORD
+Label=fabric_cluster=skm_ops
+Label=service_type=ops-grafana
+LogDriver=journald
+AutoUpdate=registry
+HealthCmd=curl -sf http://localhost:3000/api/health || exit 1
+HealthStartPeriod=30s
+HealthInterval=30s
+HealthRetries=3
+HealthOnFailure=restart
+
+[Service]
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=default.target

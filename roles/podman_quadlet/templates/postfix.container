@@ -6,16 +6,18 @@ After=network-online.target
 ContainerName={{ cluster_prefix }}-postfix
 Image=docker.io/boky/postfix:latest
 Pod={{ cluster_prefix }}_postfix.pod
-Volume={{ storage_base_path }}/postfix/config:/etc/postfix:Z
+Volume={{ storage_base_path }}/postfix/config/main.cf:/etc/postfix/songketmail-main.cf:ro,Z
 Volume={{ storage_base_path }}/postfix/spool:/var/spool/postfix:Z
 Environment=TZ=UTC
-Exec=/usr/sbin/postfix start-fg
+Environment=ALLOWED_SENDER_DOMAINS=songketmail.internal
+Environment=POSTFIX_smtpd_tls_security_level=may
 Label=fabric_cluster={{ cluster_prefix }}
 Label=service_type=postfix
 
 LogDriver=journald
 AutoUpdate=registry
 HealthCmd=postfix status || exit 1
+HealthStartPeriod=20s
 HealthInterval=30s
 HealthRetries=3
 HealthOnFailure=restart

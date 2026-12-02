@@ -1,93 +1,27 @@
 ---
-# Deploy SongketMail Management Stack (PostgreSQL, Gitea, SemaphoreUI, ARA) in Rootless Podman
+# Deploy SongketMail Ops Control Plane (PostgreSQL, Gitea, SemaphoreUI, ARA, Grafana)
+# as Reboot-Safe Rootless Podman Systemd Quadlets (Council Verdict Phase 1C)
+#
 # Usage:
-#   ansible-playbook -i inventory/hosts.ini playbooks/deploy_ops_stack.yml --limit localhost -e "ansible_become=false"
+#   ansible-playbook -i inventory/hosts.yml playbooks/deploy_ops_stack.yml --limit localhost \
+#     -e "auto_generate_secrets=true"
 
-- name: Deploy SongketMail Ops Stack (PostgreSQL, Gitea, SemaphoreUI, ARA)
+- name: Deploy SongketMail Ops Control Plane (Rootless Quadlets)
   hosts: all
   gather_facts: no
   vars_files:
     - ../group_vars/all.yml
   vars:
-    ops_storage_base: "{{ ansible_env.HOME | default(lookup('env', 'HOME')) }}/var/srv/skm_ops"
+    ops_user_home: "{{ lookup('env', 'HOME') }}"
+    ops_user_uid: "{{ lookup('pipe', 'id -u') }}"
+    ops_storage_base: "{{ ops_user_home }}/var/srv/skm_ops"
     ops_network: "skm_ops_net"
-    ops_db_password: "changeme"
+    ops_network_subnet: "10.92.0.0/16"
+    ops_db_password: "{{ lookup('env', 'SKM_OPS_DB_PASSWORD') | default('', true) }}"
+    ops_admin_password: "{{ lookup('env', 'SKM_OPS_ADMIN_PASSWORD') | default('', true) }}"
+    auto_generate_secrets: false
 
   tasks:
-    - name: Create ops storage directories
-      ansible.builtin.file:
-        path: "{{ ops_storage_base }}/{{ item }}"
-        state: directory
-        mode: '0700'
-      loop:
-        - postgres
-        - gitea
-        - semaphore
-        - ara
-
-    - name: Ensure ops Podman network exists
-      ansible.builtin.shell: |
-        podman network exists "{{ ops_network }}" || podman network create "{{ ops_network }}"
-      changed_when: false
-
-    - name: Ensure skm-ops-postgres (PostgreSQL latest) is running
-      ansible.builtin.shell: |
-        podman container exists skm-ops-postgres || \
-        podman run -d --name skm-ops-postgres --network "{{ ops_network }}" \
-          -p 127.0.0.1:5433:5432 \
-          -v "{{ ops_storage_base }}/postgres:/var/lib/postgresql:Z" \
-          -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD="{{ ops_db_password }}" \
-          docker.io/library/postgres:latest
-      no_log: true
-      changed_when: false
-
-    - name: Ensure skm-gitea is running
-      ansible.builtin.shell: |
-        podman container exists skm-gitea || \
-        podman run -d --name skm-gitea --network "{{ ops_network }}" \
-          -p 127.0.0.1:3001:3000 \
-          -v "{{ ops_storage_base }}/gitea:/data:Z" \
-          -e GITEA__database__DB_TYPE=postgres \
-          -e GITEA__database__HOST=skm-ops-postgres:5432 \
-          -e GITEA__database__NAME=gitea \
-          -e GITEA__database__USER=gitea \
-          -e GITEA__database__PASSWD="{{ ops_db_password }}" \
-          docker.io/gitea/gitea:latest
-      no_log: true
-      changed_when: false
-
-    - name: Ensure skm-semaphore is running
-      ansible.builtin.shell: |
-        podman container exists skm-semaphore || \
-        podman run -d --name skm-semaphore --network "{{ ops_network }}" \
-          -p 127.0.0.1:3000:3000 \
-          -v "{{ ops_storage_base }}/semaphore:/var/lib/semaphore:Z" \
-          -e SEMAPHORE_DB_DIALECT=postgres \
-          -e SEMAPHORE_DB_HOST=skm-ops-postgres \
-          -e SEMAPHORE_DB_PORT=5432 \
-          -e SEMAPHORE_DB_USER=semaphore \
-          -e SEMAPHORE_DB_PASS="{{ ops_db_password }}" \
-          -e SEMAPHORE_DB_NAME=semaphore \
-          -e SEMAPHORE_ADMIN=admin \
-          -e SEMAPHORE_ADMIN_PASSWORD="{{ ops_db_password }}" \
-          -e SEMAPHORE_ADMIN_NAME=Admin \
-          -e SEMAPHORE_ADMIN_EMAIL=admin@songketmail.internal \
-          docker.io/semaphoreui/semaphore:latest
-      no_log: true
-      changed_when: false
-
-    - name: Ensure skm-ara is running
-      ansible.builtin.shell: |
-        podman container exists skm-ara || \
-        podman run -d --name skm-ara --network "{{ ops_network }}" \
-          -p 127.0.0.1:8000:8000 \
-          -v "{{ ops_storage_base }}/ara:/opt/ara:Z" \
-          -e ARA_DATABASE_ENGINE=django.db.backends.postgresql \
-          -e ARA_DATABASE_NAME=ara \
-          -e ARA_DATABASE_USER=ara \
-          -e ARA_DATABASE_PASSWORD="{{ ops_db_password }}" \
-          -e ARA_DATABASE_HOST=skm-ops-postgres \
-          -e ARA_DATABASE_PORT=5432 \
-          docker.io/recordsansible/ara-api:latest
-      no_log: true
-      changed_when: false
+    - name: Include ops_quadlet role
+      ansible.builtin.include_role:
+        name: ops_quadlet

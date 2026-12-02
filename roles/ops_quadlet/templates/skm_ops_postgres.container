@@ -1,0 +1,30 @@
+[Unit]
+Description=SongketMail Ops PostgreSQL Database (Control Plane)
+After=network-online.target
+
+[Container]
+ContainerName=skm-ops-postgres
+Image=docker.io/library/postgres:{{ postgres_image_tag | default('16-alpine') }}
+Network=skm_ops_net.network
+NetworkAlias=skm-ops-postgres
+PublishPort=127.0.0.1:5433:5432
+Volume={{ ops_storage_base }}/postgres:/var/lib/postgresql/data:Z
+Environment=TZ=UTC
+Environment=POSTGRES_USER=postgres
+Secret=skm_ops_db_password,type=env,target=POSTGRES_PASSWORD
+Label=fabric_cluster=skm_ops
+Label=service_type=ops-postgres
+LogDriver=journald
+AutoUpdate=registry
+HealthCmd=pg_isready -U postgres
+HealthStartPeriod=15s
+HealthInterval=30s
+HealthRetries=3
+HealthOnFailure=restart
+
+[Service]
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=default.target

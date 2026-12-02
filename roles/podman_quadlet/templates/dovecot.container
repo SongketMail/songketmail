@@ -6,7 +6,7 @@ After=network-online.target
 ContainerName={{ cluster_prefix }}-dovecot
 Image=docker.io/dovecot/dovecot:{{ dovecot_image_tag }}
 Pod={{ cluster_prefix }}_dovecot.pod
-Volume={{ storage_base_path }}/dovecot/config:/etc/dovecot:Z
+Volume={{ storage_base_path }}/dovecot/config/dovecot.conf:/etc/dovecot/dovecot.conf:ro,Z
 Volume={{ storage_base_path }}/dovecot/indexes:/var/vmail/indexes:Z
 Volume={{ storage_base_path }}/dovecot/cache:/var/vmail/cache:Z
 Environment=TZ=UTC
@@ -16,6 +16,7 @@ Label=service_type=dovecot
 LogDriver=journald
 AutoUpdate=registry
 HealthCmd=doveadm service status || exit 1
+HealthStartPeriod=20s
 HealthInterval=30s
 HealthRetries=3
 HealthOnFailure=restart
