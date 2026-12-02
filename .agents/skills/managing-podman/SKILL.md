@@ -1,10 +1,11 @@
 ---
 name: managing-podman
 description: Rootless Podman 5.7.0, Quadlet systemd units, Buildah, Skopeo, and Docker-compatible operations for SongketMail.
-okf_version: 0.2
+okf_version: "0.2"
 type: agent_skill
 title: "Comprehensive Master Prompt for Rootless Podman & Docker-Compatible Operations"
-timestamp: "2026-12-01T10:30:32+08:00"
+resource: "file:///.agents/skills/managing-podman/SKILL.md"
+timestamp: "2026-12-02T10:10:00+08:00"
 topics: ["podman", "quadlet", "docker", "rootless", "skill"]
 status: stable
 ---
@@ -49,6 +50,10 @@ Before creating, modifying, or debugging any container, pod, or Compose stack, e
 - **PostgreSQL Image & Mount Pairing:** Never use `docker.io/pgsty/pigsty:latest` as a drop-in Postgres OCI image (it is a Debian Ansible sandbox meant for dedicated VMs via `curl -fsSL https://repo.pigsty.io/get | bash`). Match image to mount path strictly: `postgres:16-alpine` (or PG 17) → `/var/lib/postgresql/data:Z`; pinned `postgres:18-alpine` → `/var/lib/postgresql:Z`.
 - **Per-Service Pod DNS & Config Mounts:** Declare explicit `NetworkAlias=` on every per-service `[Pod]` unit (`aardvark-dns` resolves Pods, not container names inside them). Never mount empty host directories over `/etc/postfix` or `/etc/dovecot` without pre-templating `main.cf`, `master.cf`, and `dovecot.conf`. Add `HealthStartPeriod=60s` for slow-starting services like `rspamd`.
 - **Smallstep CA Cert Mount & End-to-End TLS:** Mount `/home/step/certs` (not `/home/step/config`) from `smallstep.container` so `proxy.container` reads `root_ca.crt`; never enable `GENERATE_SELF_SIGNED_SSL=yes` alongside Smallstep ACME; enforce `sslmode=verify-full` on Postgres and TLS on all internal web/JMAP/S3/Ops hops.
+- **Non-Root Container Keep-ID Mapping (e.g., Grafana UID `472`):** When bind-mounting `0700` host directories into containers whose process runs as a fixed non-root UID (e.g., `docker.io/grafana/grafana:latest` UID `472`), set `UserNS=keep-id:uid=472,gid=472` directly in `[Container]` so host files remain owned natively by the host user with strict `0700` permissions and zero subuid ownership drift.
+- **Root-to-Drop-Privileges (`s6-overlay`) Directory Traversal (e.g., Gitea UID `1000`):** Containers that boot as container UID `0` and drop to `USER_UID=1000` (e.g., `docker.io/gitea/gitea:latest`) fail with `permission denied` if the mounted `/data` directory itself is `0700`. Keep the parent storage root `0700`, set the mounted subdirectory to `0755`, and set `USER_UID=1000`, `USER_GID=1000`, and `GITEA__security__INSTALL_LOCK=true`.
+- **Quadlet `Environment=` JSON List Quoting (`ARA_ALLOWED_HOSTS`):** Systemd Quadlet strips bare double quotes in `Environment=KEY=["a","b"]`, breaking JSON/Dynaconf list parsing (`ImproperlyConfigured`). Always wrap the entire assignment in single quotes—e.g., `Environment='ARA_ALLOWED_HOSTS=["127.0.0.1","localhost","::1","skm-ara","ara.songketmail.internal"]'`—and include internal container DNS aliases so cross-container callers (SemaphoreUI) do not hit HTTP 400 `DisallowedHost`.
+- **Idempotent Secrets & Selective Quadlet Restarts:** In Ansible Quadlet roles, check `podman secret exists` before creating secrets, fail fast when absent unless `auto_generate_secrets=true`, emit `changed` only on actual creation/replacement, and register `.container` template outputs to restart *only* units whose templates changed.
 - **Docker Compose Migration:** Validate `compose.yaml` with `podman-compose` or `docker compose`, replace `/var/run/docker.sock` mounts with `/run/user/1000/podman/podman.sock`, and ensure no privileged root-only capabilities are assumed.
 
 ### 4. Task Execution & Verification
@@ -60,5 +65,5 @@ When given a container task:
 5. Report exact commands run, observed status, and any rollback steps.
 
 ---
-*Deep State of Mind (DSOM) For My AI Protocol | Harisfazillah Jamel (LinuxMalaysia) | 2026-12-01*
+*Deep State of Mind (DSOM) For My AI Protocol | Harisfazillah Jamel (LinuxMalaysia) | 2026-12-02*
 *Standard: UK English | DBP-standard Bahasa Melayu Malaysia (Piawai) | GNU General Public License v3.0*

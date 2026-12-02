@@ -5,7 +5,7 @@ title: "SongketMail Deployment Skill"
 name: songketmail-deployment
 description: "Guides AI agents through host preparation, Ansible FQCN compliance, rootless session variables, and Quadlet activation."
 resource: "file:///.agents/skills/songketmail-deployment/SKILL.md"
-timestamp: "2026-12-02T09:45:00+08:00"
+timestamp: "2026-12-02T10:10:00+08:00"
 topics: [skills, deployment, ansible, fqcn]
 status: stable
 ---
@@ -84,6 +84,10 @@ To apply changes or activate containers:
 4. **Rotate Leaked Secrets & Widen Scans:** Store all DB/S3/Ops credentials in `podman secret` or Ansible Vault (never plaintext YAML/INI); rotate any previously committed credential and scan YAML/INI/Quadlets in `scripts/check_secrets.sh`.
 5. **SemaphoreUI + ARA + Gitea Execution:** Wire `ara_default` in `ansible.cfg`, pull playbooks from TLS-protected Gitea (mirrored with GitHub), and execute all lifecycle playbooks (`site.yml`, `deploy_quadlets.yml`, `manage_services.yml`, `health_recover.yml`, `uninstall.yml`) through SemaphoreUI.
 6. **Manual-Only Critical Operations (Dealbreakers):** Never automate Smallstep Root CA rotation, unattended `health_recover.yml` restart loops over broken mounts, or multi-node Ceph/Patroni failover without human quorum and verified `<15 min` RPO restore drills.
+7. **Bypass Host `HTTP_PROXY` for Localhost Control-Plane APIs:** When `HTTP_PROXY`/`HTTPS_PROXY` is set in the shell, `ara_default`, `ansible.builtin.uri`, and `curl` route `127.0.0.1` traffic through the proxy and fail with `HTTP 400 Direct IP access is not allowed`. Export `NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost` for local Ansible/ARA runs, use `curl --noproxy '*'` for local probes, and set {% raw %}`use_proxy: "{{ '127.0.0.1' not in url and 'localhost' not in url }}"`{% endraw %} on localhost `uri` tasks.
+8. **Avoid Self-Restart Callback Drops on ARA Updates:** When `playbooks/deploy_ops_stack.yml` modifies `skm_ops_ara.container` and restarts `skm-ara` mid-run, pass `ANSIBLE_CALLBACKS_ENABLED=ansible.posix.profile_tasks` so `ara_default` does not hit transient `Connection refused` during the restart, then verify live recording via a subsequent run (e.g., `playbooks/bootstrap_gitops.yml`).
+9. **Stage Before Secret Scanning:** Because `scripts/check_secrets.sh` scans tracked/staged files (`git ls-files`), newly created files are missed if scanned before staging. Always run `git add -A && ./scripts/check_secrets.sh` prior to `git commit`.
+10. **Fail-Closed Baseline Mail Configs & Entrypoint Preservation:** Never default Dovecot `passdb` to `nopassword=y` (use fail-closed `passdb { driver = static; deny = yes }` until PostgreSQL SQL auth is wired); never override `boky/postfix`'s entrypoint or bind-mount an empty directory over `/etc/postfix` (mount targeted overrides such as `/etc/postfix/songketmail-main.cf:ro,Z`).
 
 ---
 *Deep State of Mind (DSOM) For My AI Protocol | Harisfazillah Jamel (LinuxMalaysia) | 2026-12-02*
