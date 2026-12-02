@@ -16,6 +16,10 @@ All notable changes to SongketMail are documented in this file.
 ## [Unreleased]
 
 ### Added
+- Convened full 19-member Council of High Intelligence (`57/57` live seats + Agreement Check + non-deliberating Pro Chairman) to audit SongketMail production and cluster readiness (`A-STABILISE-SINGLE-NODE-FIRST`, `19.50/19.50`):
+  - Verdict: `docs/explanation/COUNCIL-SONGKETMAIL-PRODUCTION-CLUSTER-AUDIT-20261202.md`
+  - Remediation Blueprint: `docs/reference/SONGKETMAIL-ARCHITECTURE-AUDIT-REMEDIATION-PLAN.md`
+  - Verbatim Transcript: `references/council/council-songketmail-production-cluster-audit-20261202-transcript.md`
 - Adopted `managing-podman` project skill (`.agents/skills/managing-podman/SKILL.md`) for Rootless Podman 5.7.0 and Quadlet operations.
 - Added [docs/podman-namespace-deployment.md](file:///docs/podman-namespace-deployment.md) for Kubernetes-namespace-style multi-tenant Podman deployments.
 - Added DSOM spatial & governance files: `.agents/brain/palace_registry.md`, `docs/AI-COGNITIVE-TWIN-PROTOCOL.md`, `CHANGELOG.md`, and `HISTORY.md`.

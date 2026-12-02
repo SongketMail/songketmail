@@ -17,6 +17,7 @@ Authoritative technical specifications and reports:
 - [docs/podman-deployment-findings.md](../podman-deployment-findings.md)
 - [docs/ansible-playbook-map.md](../ansible-playbook-map.md)
 - [docs/references.md](../references.md)
+- [SONGKETMAIL-ARCHITECTURE-AUDIT-REMEDIATION-PLAN.md](SONGKETMAIL-ARCHITECTURE-AUDIT-REMEDIATION-PLAN.md)
 
 ---
 *Deep State of Mind (DSOM) For My AI Protocol | Harisfazillah Jamel (LinuxMalaysia) | 2026-12-01*

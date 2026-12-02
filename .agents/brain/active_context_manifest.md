@@ -25,6 +25,10 @@ SongketMail Infrastructure, Storage Performance Tuning, and Jules Historical Arc
   - **Pod Grouping**: `PodName={{ cluster_prefix }}_pod` with `UserNS=keep-id:uid={{ songketmail_uid }},gid={{ songketmail_gid }}`.
   - **Network & Label Grouping**: `NetworkName={{ podman_network_name }}` and `Label=fabric_cluster={{ cluster_prefix }}` (filter via `podman ps --filter label=fabric_cluster=<cluster_prefix>`).
   - **Rootless User Isolation**: Parameterized via `songketmail_user`, `songketmail_uid`, `songketmail_gid`, and `storage_base_path` in `group_vars/all.yml`.
+- **19-Member Council Production & Cluster Audit (2026-12-02)**:
+  - Verdict (`A-STABILISE-SINGLE-NODE-FIRST`, 19.50/19.50, 57/57 live seats): `docs/explanation/COUNCIL-SONGKETMAIL-PRODUCTION-CLUSTER-AUDIT-20261202.md`
+  - Remediation Blueprint (10 defects, TLS-in-transit, SemaphoreUI/ARA/Gitea, Phase 2 cluster gates): `docs/reference/SONGKETMAIL-ARCHITECTURE-AUDIT-REMEDIATION-PLAN.md`
+  - Verbatim Transcript: `references/council/council-songketmail-production-cluster-audit-20261202-transcript.md`
 
 ---
 *Deep State of Mind (DSOM) For My AI Protocol | Harisfazillah Jamel (LinuxMalaysia) | 2026-10-31*

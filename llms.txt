@@ -20,3 +20,6 @@
 - [docs/podman-namespace-deployment.md](docs/podman-namespace-deployment.md): Multi-tenant Podman grouping.
 - [docs/podman-deployment-findings.md](docs/podman-deployment-findings.md): Live Podman 5.7.0 Quadlet findings.
 - [docs/OKF-ADOPTION-GUIDE.md](docs/OKF-ADOPTION-GUIDE.md): Open Knowledge Format guide.
+- [docs/explanation/COUNCIL-SONGKETMAIL-PRODUCTION-CLUSTER-AUDIT-20261202.md](docs/explanation/COUNCIL-SONGKETMAIL-PRODUCTION-CLUSTER-AUDIT-20261202.md): Full 19-member Council audit verdict (2026-12-02).
+- [docs/reference/SONGKETMAIL-ARCHITECTURE-AUDIT-REMEDIATION-PLAN.md](docs/reference/SONGKETMAIL-ARCHITECTURE-AUDIT-REMEDIATION-PLAN.md): Engineering remediation & cluster-readiness blueprint.
+- [references/council/council-songketmail-production-cluster-audit-20261202-transcript.md](references/council/council-songketmail-production-cluster-audit-20261202-transcript.md): Verbatim 19-member Council transcript.

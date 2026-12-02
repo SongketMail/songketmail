@@ -16,6 +16,7 @@ Architectural rationale and design philosophy:
 - [docs/architectural-blueprint.md](../architectural-blueprint.md)
 - [docs/email-security-design.md](../email-security-design.md)
 - [docs/OKF-ADOPTION-GUIDE.md](../OKF-ADOPTION-GUIDE.md)
+- [COUNCIL-SONGKETMAIL-PRODUCTION-CLUSTER-AUDIT-20261202.md](COUNCIL-SONGKETMAIL-PRODUCTION-CLUSTER-AUDIT-20261202.md)
 
 ---
 *Deep State of Mind (DSOM) For My AI Protocol | Harisfazillah Jamel (LinuxMalaysia) | 2026-12-01*
