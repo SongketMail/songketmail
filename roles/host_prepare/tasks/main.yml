@@ -171,3 +171,33 @@
   become: yes
   changed_when: false
   when: not (is_limited_environment | default(false) | bool)
+
+- name: Persist Podman AppArmor profile load across reboots before user Quadlets start
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/songketmail-podman-apparmor.service
+    mode: '0644'
+    content: |
+      [Unit]
+      Description=Load Podman AppArmor profile for rootless user namespaces
+      DefaultDependencies=no
+      After=apparmor.service
+      Before=systemd-user-sessions.service user@.service
+      ConditionPathExists=/etc/apparmor.d/podman
+
+      [Service]
+      Type=oneshot
+      RemainAfterExit=yes
+      ExecStart=/sbin/apparmor_parser -r /etc/apparmor.d/podman
+
+      [Install]
+      WantedBy=multi-user.target
+  become: yes
+  when: not (is_limited_environment | default(false) | bool)
+
+- name: Enable boot-time Podman AppArmor systemd unit
+  ansible.builtin.systemd_service:
+    name: songketmail-podman-apparmor.service
+    enabled: yes
+    daemon_reload: yes
+  become: yes
+  when: not (is_limited_environment | default(false) | bool)
