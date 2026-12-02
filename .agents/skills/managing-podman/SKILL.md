@@ -5,7 +5,7 @@ okf_version: "0.2"
 type: agent_skill
 title: "Comprehensive Master Prompt for Rootless Podman & Docker-Compatible Operations"
 resource: "file:///.agents/skills/managing-podman/SKILL.md"
-timestamp: "2026-12-02T10:45:00+08:00"
+timestamp: "2026-12-02T16:15:00+08:00"
 topics: ["podman", "quadlet", "docker", "rootless", "skill"]
 status: stable
 ---
@@ -58,6 +58,8 @@ Before creating, modifying, or debugging any container, pod, or Compose stack, e
 - **Root-to-Drop-Privileges (`s6-overlay`) Directory Traversal (e.g., Gitea UID `1000`):** Containers that boot as container UID `0` and drop to `USER_UID=1000` (e.g., `docker.io/gitea/gitea:latest`) fail with `permission denied` if the mounted `/data` directory itself is `0700`. Keep the parent storage root `0700`, set the mounted subdirectory to `0755`, and set `USER_UID=1000`, `USER_GID=1000`, and `GITEA__security__INSTALL_LOCK=true`.
 - **Quadlet `Environment=` JSON List Quoting (`ARA_ALLOWED_HOSTS`):** Systemd Quadlet strips bare double quotes in `Environment=KEY=["a","b"]`, breaking JSON/Dynaconf list parsing (`ImproperlyConfigured`). Always wrap the entire assignment in single quotes—e.g., `Environment='ARA_ALLOWED_HOSTS=["127.0.0.1","localhost","::1","skm-ara","ara.songketmail.internal"]'`—and include internal container DNS aliases so cross-container callers (SemaphoreUI) do not hit HTTP 400 `DisallowedHost`.
 - **Idempotent Secrets & Selective Quadlet Restarts:** In Ansible Quadlet roles, check `podman secret exists` before creating secrets, fail fast when absent unless `auto_generate_secrets=true`, emit `changed` only on actual creation/replacement, and register `.container` template outputs to restart *only* units whose templates changed.
+- **BunkerWeb on Rootless Podman (`DNS_RESOLVERS`, Quoted `SERVER_NAME`, Unprivileged Streams):** Set `Environment=DNS_RESOLVERS=<podman-subnet-gw>` (e.g., `10.91.0.1`) so Nginx resolves `aardvark-dns` instead of Docker's `127.0.0.11` (`HTTP 502`). Always double-quote multi-host `Environment="SERVER_NAME=host1 host2 ..."` so systemd does not split on spaces. Because BunkerWeb runs as non-root `nginx (101:101)`, assign distinct unprivileged stream ports `>= 1024` (`8465`/`8587`/`8993`/`8143`) to avoid default `1337` collisions and `< 1024` `Permission denied`, set `USE_UI=no` to disable the catch-all `/setup` wizard, and clear stale `bunkerweb/data/*` when changing `SERVER_NAME` vhosts.
+- **Rendered Secret Configs & Pod Restarts:** When Ansible renders runtime config files containing Podman secrets (e.g., `dovecot-oauth2.conf.ext`), enforce `mode: '0600'`, `no_log: true`, register the template tasks, and restart the owning **Pod unit** whenever rendered configs change (`changed_configs`) alongside `changed_pods`/`changed_containers`.
 - **Docker Compose Migration:** Validate `compose.yaml` with `podman-compose` or `docker compose`, replace `/var/run/docker.sock` mounts with `/run/user/1000/podman/podman.sock`, and ensure no privileged root-only capabilities are assumed.
 
 ### 4. Task Execution & Verification
