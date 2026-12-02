@@ -268,6 +268,9 @@
           environment_id: "{{ skm_env_id | int }}"
           app: "ansible"
           type: ""
+          task_params:
+            skip_galaxy_install: "{{ item.playbook != 'site.yml' }}"
+            allow_override_skip_galaxy_install: true
         status_code: [200, 201]
       loop: "{{ semaphore_templates }}"
       when: (sem_existing_tpls | selectattr('name', 'equalto', item.name) | list | length) == 0
