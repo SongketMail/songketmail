@@ -1,12 +1,13 @@
 ---
-okf_version: 0.1
+okf_version: "0.2"
 type: agent_skill
 title: "Template Unification & Layout Compilation Skill"
 name: template-unification
-description: "Instructs AI agents on executing 'scripts/unify_templates.py' to rebuild custom HTML documentation pages into a standardized, modern 12-column layout with light/dark/auto themes."
+description: "Instructs AI agents on executing 'scripts/unify_templates.py' to rebuild custom HTML documentation pages into a standardized, modern 12-column layout with light/dark/auto themes, and compiling offline handbooks under docs/dist/."
 resource: "file:///.agents/skills/template-unification/SKILL.md"
-timestamp: 2026-08-25T12:00:00Z
-topics: [skills, template-unification, html, css, layout, docs]
+timestamp: "2026-12-02T18:10:00+08:00"
+topics: [skills, template-unification, html, css, layout, docs, pdf, epub]
+status: stable
 ---
 
 # 🎨 Template Unification & Layout Compilation Skill
@@ -50,5 +51,12 @@ During compilation, the unification script:
 - **Verification**: Run `python scripts/unify_templates.py` and verify all internal links resolve perfectly using `python scripts/check_links.py`.
 
 ---
-*Deep State of Mind (DSOM) For My AI Protocol | Harisfazillah Jamel (LinuxMalaysia) | 2026-08-25*
+
+## 📘 Offline Handbook Compilation (`docs/dist/` & HTML Count Guard)
+
+- **Repository `.html` Count Invariant (`tests/test_all.py`):** `get_all_html_files()` walks the entire repository and strictly asserts **31 `.html` files** (the unified GitHub Pages site chapters). Compiled offline handbooks under `docs/dist/` MUST be emitted as **`.pdf`**, **`.epub`**, and standalone **`.svg`** files only—always delete any temporary intermediate `.html` file used during WeasyPrint compilation so `pytest` stays green without weakening test assertions.
+- **Rebuilding the Operations Handbook:** After editing `docs/how-to/OPERATIONS-RUNBOOK.md`, `docs/how-to/dovecot-keycloak-sso.md`, or `docs/ansible-playbook-map.md`, run `python3 scripts/build_operations_handbook.py` to regenerate `docs/dist/SongketMail-Operations-Handbook.pdf` and `.epub`, then visually verify changed PDF pages with `pdftoppm -png -r 140`.
+
+---
+*Deep State of Mind (DSOM) For My AI Protocol | Harisfazillah Jamel (LinuxMalaysia) | 2026-12-02*
 *Standard: UK English | DBP-standard Bahasa Melayu Malaysia (Piawai) | GNU General Public License v3.0*
