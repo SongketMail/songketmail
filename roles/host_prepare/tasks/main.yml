@@ -131,6 +131,7 @@
 - name: Verify installed Podman version meets minimum requirements
   ansible.builtin.command:
     cmd: "podman --version"
+  check_mode: false
   register: podman_version_raw
   changed_when: false
   failed_when: false
