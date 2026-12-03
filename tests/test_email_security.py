@@ -139,7 +139,7 @@ def test_keycloak_and_dovecot_oauth2_sso_templates():
     assert "/etc/dovecot/dovecot-oauth2.conf.ext" in dc_conf
 
     dc_oauth = _read_file(os.path.join(QUADLET_DIR, "dovecot-oauth2.conf.ext.j2"))
-    assert "introspection_mode = auth" in dc_oauth
+    assert "introspection_mode = post" in dc_oauth
     assert "/protocol/openid-connect/token/introspect" in dc_oauth
     assert "username_attribute = email" in dc_oauth
 
