@@ -84,6 +84,12 @@
     dest: "{{ storage_base_path }}/postfix/config/main.cf"
     mode: '0644'
 
+- name: Pre-template Postfix master.cf (enables smtps 465 wrapper mode) into sovereign host storage
+  ansible.builtin.template:
+    src: master.cf.j2
+    dest: "{{ storage_base_path }}/postfix/config/master.cf"
+    mode: '0644'
+
 - name: Pre-template baseline Dovecot dovecot.conf into sovereign host storage
   ansible.builtin.template:
     src: dovecot.conf.j2

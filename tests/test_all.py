@@ -54,7 +54,7 @@ def get_all_template_files():
             if os.path.isfile(os.path.join(tpl_dir, f)):
                 tpl_files.append(os.path.join(tpl_dir, f))
     tpl_files = sorted(list(set(tpl_files)))
-    assert len(tpl_files) == 17, f"Expected 17 template files, found {len(tpl_files)}"
+    assert len(tpl_files) == 18, f"Expected 18 template files, found {len(tpl_files)}"
     return tpl_files
 
 
