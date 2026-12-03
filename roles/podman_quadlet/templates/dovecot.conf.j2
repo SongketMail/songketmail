@@ -47,3 +47,10 @@ service imap-login {
     ssl = yes
   }
 }
+
+# Expose Dovecot SASL auth over Podman bridge TCP for Postfix submission
+service auth {
+  inet_listener {
+    port = 12345
+  }
+}
