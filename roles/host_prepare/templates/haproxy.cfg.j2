@@ -19,25 +19,25 @@ frontend ft_https
     default_backend bk_https
 
 backend bk_https
-    server skm_proxy 127.0.0.1:8443 send-proxy-v2 check
+    server skm_proxy 127.0.0.1:8443 check inter 10s
 
 frontend ft_smtps
     bind *:465
     default_backend bk_smtps
 
 backend bk_smtps
-    server skm_smtps 127.0.0.1:8465 send-proxy-v2 check
+    server skm_smtps 127.0.0.1:8465 check inter 10s
 
 frontend ft_submission
     bind *:587
     default_backend bk_submission
 
 backend bk_submission
-    server skm_submission 127.0.0.1:8587 send-proxy-v2 check
+    server skm_submission 127.0.0.1:8587 check inter 10s
 
 frontend ft_imaps
     bind *:993
     default_backend bk_imaps
 
 backend bk_imaps
-    server skm_imaps 127.0.0.1:8993 send-proxy-v2 check
+    server skm_imaps 127.0.0.1:8993 check inter 10s
