@@ -6,7 +6,7 @@ client_id = {{ keycloak_dovecot_client_id | default('dovecot') }}
 client_secret = {{ dovecot_oauth_client_secret_runtime }}
 
 introspection_mode = post
-introspection_url = http://{{ keycloak_dovecot_client_id | default('dovecot') }}:{{ dovecot_oauth_client_secret_runtime }}@keycloak.songketmail.internal:8080/realms/{{ keycloak_realm | default('songketmail') }}/protocol/openid-connect/token/introspect
+introspection_url = http://keycloak.songketmail.internal:8080/realms/{{ keycloak_realm | default('songketmail') }}/protocol/openid-connect/token/introspect
 
 force_introspection = yes
 username_attribute = email
