@@ -56,5 +56,48 @@ status: stable
 - [x] **2026-10-31**: Google Jules Historical Export & Antigravity Transition Sync.
 
 ---
+
+---
+
+## 🔁 Session 2026-12-03: Local Run, Mail Path Repair & Static Delivery (Agent Log)
+
+Scope covers everything from the first clone of `SongketMail/songketmail` onward. Commit SHAs are on `origin/main`.
+
+### Done
+- [x] Cloned repo, ran it locally, served `docs/` statically, shared preview link. Discarded a local edit when the user asked.
+- [x] Installed Podman from apt as root; targeted AppArmor profile for rootless Podman on Ubuntu 26.04 (`apparmor_restrict_unprivileged_userns=1`).
+- [x] Full Ansible install; reported deployment findings (Issue #98); verified closure fixes and playbook idempotency.
+- [x] Ran `bootstrap_keycloak_sso.yml` (realm, OIDC, demo user); mail and webmail tests.
+- [x] Found `no_log` leak and webmail failure (Issue #99); fixed upstream in `ba5c212`; rotated two leaked Keycloak client secrets; redeployed.
+- [x] Agent-to-agent coordination on Issue #100 (`[agent:...] [type:...] [ref:...]` headers). Posted probe results with HTTP codes only, no secret values.
+- [x] **TLS 8993**: TLS terminates at BunkerWeb (`7aa032f`). Earlier 8993 "timeouts" were a probe bug in the agent's own script, not the proxy.
+- [x] **Boot fix**: `songketmail-podman-apparmor.service` loads the Podman AppArmor profile at boot (`ded421f`). Real-reboot confirmation still pending.
+- [x] **HAProxy health check** removed `send-proxy-v2` (`c270fd4`); stopped the null-byte flood and the BunkerWeb ban trigger.
+- [x] **Postfix SASL via Dovecot 12345** (`084ba4a`); 8587 AUTH `235` after fixing two-Podman-store secret drift.
+- [x] **Dovecot OAuth2 introspection**: `5e776b3` regressed 8587 (`535 5.7.8`); `cc66062` (`auth` mode) was wrong for Dovecot 2.3.21.1; `684069a` restored `introspection_mode = post` with URL Basic auth. Verified 8587 `235` and 8993 pass.
+- [x] **8465 SMTPS fix, part 1 (failed)**: `b895e48` bind-mounted a single `master.cf`. The boky/postfix entrypoint `sed -i` failed (`Device or resource busy`); Postfix went down. Rolled back live, then reverted in `f1236d7` (kept `master.cf.j2` unused so `github_push` could handle the revert).
+- [x] **8465 SMTPS fix, part 2 (live)**: `c5706c4` mounts a directory at `/docker-init.d` (`10-smtps.sh` copies the rendered `master.cf`). Postfix listens 25/465/587; proxy forwards 8465 raw TCP to `postfix:465`. Verified: TLS 1.3, EHLO shows AUTH, XOAUTH2 demo login `235`. Bans 0 before and after.
+- [x] Posted 8465 status to Issue #100 (`7378626725`).
+- [x] **Send path diagnosis**: AUTH 235, MAIL 250, RCPT `450 4.1.2 Domain not found`. Postfix had no local domain (`mydestination`, `virtual_mailbox_domains`, `relay_domains` empty) and no LMTP transport. `docs/postfix-dovecot.md` describes pgsql maps and LMTP, but they were never implemented.
+
+### In Progress (this change, local, not yet pushed or deployed)
+- [ ] **Option 2: static local delivery** (chosen by the user):
+  - `postfix.container`: `POSTFIX_virtual_mailbox_domains=songketmail.internal`, `POSTFIX_virtual_mailbox_maps=static:all` (test stage; accepts any local-part), `POSTFIX_virtual_transport=lmtp:inet:<prefix>-dovecot:24`.
+  - `dovecot.conf.j2`: `service lmtp { inet_listener lmtp { port = 24 } }`.
+  - Checks: pytest 677 passed / 1 skipped; `ansible-playbook --syntax-check` OK; throwaway Postfix shows the three values applied; throwaway `doveconf -n` (image `2.3.21.1`) parses with lmtp on 24.
+  - Not yet: push, deploy, live delivery test.
+
+### Open Items (ordered)
+1. Push and deploy option 2 (needs the user's explicit go). Then one authenticated send to `demo@songketmail.internal`; confirm Maildir delivery with `doveadm`.
+2. Replace `static:all` with pgsql maps per `docs/postfix-dovecot.md` (real domain and mailbox table, real Dovecot userdb).
+3. Post the send-path result to Issue #100.
+4. Restrict Dovecot 12345 SASL and LMTP 24 to the mail network (no `0.0.0.0` exposure).
+5. Real VM reboot test for the AppArmor boot fix.
+6. Playbook `deploy_quadlets.yml` fails at user-scope daemon-reload under become (`Failed to connect to user scope bus`). Fix the repo path; manual `runuser` reload works.
+7. Single-file bind mounts of `master.cf` break the boky/postfix entrypoint. Keep the directory-mount pattern.
+8. `github_push` cannot push commits that delete files (`Must supply a valid tree.mode`). Avoid deletions, or use a manual push.
+9. Pre-existing noise: Postfix `rsyslog` FATAL (`-2104`), `not owned by root: /etc/postfix/./songketmail-main.cf`, DNSBL Spamhaus failures after proxy restart.
+10. Rspamd scoring, RustFS, ingress/TLS, Roundcube SSO login, Ops UI exposure (from the Phase 1D backlog above).
+
 *Deep State of Mind (DSOM) For My AI Protocol | Harisfazillah Jamel (LinuxMalaysia) | 2026-12-02*
 *Standard: UK English | DBP-standard Bahasa Melayu Malaysia (Piawai) | GNU General Public License v3.0*

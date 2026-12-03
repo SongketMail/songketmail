@@ -48,6 +48,13 @@ service imap-login {
   }
 }
 
+# LMTP delivery from Postfix (virtual_transport) on TCP 24
+service lmtp {
+  inet_listener lmtp {
+    port = 24
+  }
+}
+
 # Expose Dovecot SASL auth over Podman bridge TCP for Postfix submission
 service auth {
   inet_listener {

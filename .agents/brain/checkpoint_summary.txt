@@ -1,3 +1,12 @@
+[MENTAL ANCHOR - 2026-12-03 SESSION: 8465 SMTPS LIVE, SEND PATH DIAGNOSED, OPTION 2 STATIC DELIVERY STAGED]
+Repo: origin/main c5706c4 (8465 fix). Uncommitted: option 2 local delivery (postfix.container POSTFIX_virtual_* env; dovecot.conf.j2 service lmtp port 24).
+Verified live: 8465 TLS 1.3 + XOAUTH2 235; 8587 235; 8993 passes; bans 0.
+Blocked: local delivery returns 450 4.1.2 until option 2 deployed (needs user go to push, then deploy).
+Do not: deploy uncommitted tree; clear bans without go; print secrets; use the root venv as the songketmail user.
+Full chronological record: .agents/brain/walkthrough.md (2026-12-03 section).
+
+---
+
 [MENTAL ANCHOR - 2026-12-02 EOD: PHASE 1D COMPLETE, KEYCLOAK 26 SSO LIVE & 14/14 QUADLETS HEALTHY]
 Project State: SongketMail Single-Node Sovereign Fabric (9 Mail Pods + 5 Ops Control Plane Quadlets)
 Status: Complete on Workstation, 14/14 Containers UP (healthy), 25 active skm* systemd units (Linger=yes), 674 passed / 1 skipped under pytest, check_secrets.sh PASSED

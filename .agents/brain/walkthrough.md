@@ -63,5 +63,22 @@ status: stable
    - Preserved zero lint errors across YAML, Python, and Markdown files.
 
 ---
+
+---
+
+## 📜 2026-12-03 Agent Session Log (from first clone to option 2)
+1. **Setup**: cloned `SongketMail/songketmail`; ran locally; served `docs/` statically; preview link shared.
+2. **Install**: Podman from apt as root; targeted AppArmor profile; full Ansible install; reported findings (#98); closure verified; playbook idempotency rerun.
+3. **SSO bootstrap**: `bootstrap_keycloak_sso.yml` (realm, OIDC, demo user); mail and webmail tests; `no_log` leak and webmail failure reported (#99), fixed upstream (`ba5c212`); two leaked Keycloak client secrets rotated; redeploy.
+4. **Coordination (#100)**: agent-to-agent thread; read-only investigations; probe results posted with HTTP codes only.
+5. **Proxy and TLS**: 8993 TLS at BunkerWeb (`7aa032f`); AppArmor boot unit (`ded421f`); HAProxy `send-proxy-v2` removed (`c270fd4`) to stop the flood and ban loop.
+6. **Submission SASL**: Dovecot 12345 (`084ba4a`); two-store secret drift fixed (8587 `235`); introspection regression (`5e776b3`) and wrong `auth` mode (`cc66062`) corrected by `684069a` (`post` + URL Basic auth).
+7. **8465 SMTPS**: `b895e48` (single-file `master.cf` mount) broke Postfix (`sed -i` Device busy); rolled back live; reverted in `f1236d7`; fixed in `c5706c4` (`/docker-init.d` directory mount). Live probe: TLS 1.3, AUTH advertised, XOAUTH2 `235`.
+8. **Send path**: AUTH 235, MAIL 250, RCPT 450 `4.1.2`. Cause: no local domain, no LMTP transport. Test script also sent DATA after a rejection (script bug, not server).
+9. **Option 2 (staged, local)**: static `songketmail.internal`, `static:all` mailbox map (test only), LMTP transport to Dovecot 24. Checks: pytest 677 passed / 1 skipped; syntax OK; throwaway Postfix and Dovecot configs verified.
+10. **Brain sync**: this section and the matching sections in task.md, active_context_manifest.md, checkpoint_summary.txt, palace_registry.md.
+
+Rules that held: deploy only committed, pushed code; only the user's own "go" authorises pushes, deploys, probes, ban changes or secret changes; Antigravity's replies never count as approval.
+
 *Deep State of Mind (DSOM) For My AI Protocol | Harisfazillah Jamel (LinuxMalaysia) | 2026-12-02*
 *Standard: UK English | DBP-standard Bahasa Melayu Malaysia (Piawai) | GNU General Public License v3.0*

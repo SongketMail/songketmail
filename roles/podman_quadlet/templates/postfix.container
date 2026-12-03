@@ -19,6 +19,11 @@ Environment=POSTFIX_smtpd_sasl_path=inet:{{ cluster_prefix }}-dovecot:12345
 Environment=POSTFIX_smtpd_sasl_security_options=noanonymous
 Environment=POSTFIX_smtpd_tls_auth_only=yes
 Environment=POSTFIX_smtpd_relay_restrictions=permit_mynetworks, permit_sasl_authenticated, reject_unauth_destination
+# Local delivery (option 2, static maps): accept songketmail.internal and hand mail to Dovecot LMTP.
+# static:all accepts any local-part; this is a test stage. Replace with pgsql maps (docs/postfix-dovecot.md) later.
+Environment=POSTFIX_virtual_mailbox_domains=songketmail.internal
+Environment=POSTFIX_virtual_mailbox_maps=static:all
+Environment=POSTFIX_virtual_transport=lmtp:inet:{{ cluster_prefix }}-dovecot:24
 Label=fabric_cluster={{ cluster_prefix }}
 Label=service_type=postfix
 
