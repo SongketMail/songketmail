@@ -84,6 +84,24 @@
     dest: "{{ storage_base_path }}/postfix/config/main.cf"
     mode: '0644'
 
+- name: Create Postfix init directory (mounted at /docker-init.d)
+  ansible.builtin.file:
+    path: "{{ storage_base_path }}/postfix/init"
+    state: directory
+    mode: '0755'
+
+- name: Render Postfix master.cf with smtps 465 wrappermode listener
+  ansible.builtin.template:
+    src: master.cf.j2
+    dest: "{{ storage_base_path }}/postfix/init/master.cf"
+    mode: '0644'
+
+- name: Install Postfix startup hook that installs master.cf
+  ansible.builtin.copy:
+    src: 10-smtps.sh
+    dest: "{{ storage_base_path }}/postfix/init/10-smtps.sh"
+    mode: '0755'
+
 - name: Pre-template baseline Dovecot dovecot.conf into sovereign host storage
   ansible.builtin.template:
     src: dovecot.conf.j2
