@@ -12,7 +12,7 @@ Environment=TZ=UTC
 Environment=DNS_RESOLVERS={{ podman_network_subnet | regex_replace('0/16$', '1') }}
 Environment=USE_UI=no
 Environment=MULTISITE=yes
-Environment="SERVER_NAME=mail.songketmail.internal auth.songketmail.internal jmap.songketmail.internal smtp.songketmail.internal smtps.songketmail.internal imap.songketmail.internal"
+Environment="SERVER_NAME=mail.songketmail.internal auth.songketmail.internal jmap.songketmail.internal smtp.songketmail.internal imap.songketmail.internal"
 # Webmail (Roundcube Apache listens on port 80 inside web Pod)
 Environment=mail.songketmail.internal_USE_REVERSE_PROXY=yes
 Environment=mail.songketmail.internal_REVERSE_PROXY_HOST=http://{{ cluster_prefix }}-web:80
@@ -31,12 +31,8 @@ Environment=jmap.songketmail.internal_REVERSE_PROXY_URL=/
 Environment=smtp.songketmail.internal_SERVER_TYPE=stream
 Environment=smtp.songketmail.internal_USE_REVERSE_PROXY=yes
 Environment=smtp.songketmail.internal_LISTEN_STREAM_PORT=8587
+Environment=smtp.songketmail.internal_LISTEN_STREAM_PORT_SSL=8465
 Environment=smtp.songketmail.internal_REVERSE_PROXY_HOST={{ cluster_prefix }}-postfix:587
-# SMTPS 8465: raw TCP passthrough (no TLS termination here); Postfix smtps wrapper mode does TLS.
-Environment=smtps.songketmail.internal_SERVER_TYPE=stream
-Environment=smtps.songketmail.internal_USE_REVERSE_PROXY=yes
-Environment=smtps.songketmail.internal_LISTEN_STREAM_PORT=8465
-Environment=smtps.songketmail.internal_REVERSE_PROXY_HOST={{ cluster_prefix }}-postfix:465
 # IMAP / IMAPS Streams (Unprivileged ports 8143 & 8993 -> Dovecot 993)
 Environment=imap.songketmail.internal_SERVER_TYPE=stream
 Environment=imap.songketmail.internal_USE_REVERSE_PROXY=yes
