@@ -1,0 +1,15 @@
+#!/bin/sh
+# Maildir delivery for the Postfix pipe transport (vmail). Runs as user vmail (uid 1000),
+# the same owner as the Dovecot mailbox root /var/vmail/indexes.
+# Usage: vmail-deliver.sh <recipient>   (message on stdin)
+set -eu
+rcpt="$1"
+case "$rcpt" in
+  ""|*/*|.*) echo "vmail-deliver: refusing recipient '$rcpt'" >&2; exit 75 ;;
+esac
+base="/var/vmail/indexes/$rcpt"
+umask 077
+mkdir -p "$base/tmp" "$base/new" "$base/cur"
+name="$(date +%s).$$.$(hostname)"
+cat > "$base/tmp/$name"
+mv "$base/tmp/$name" "$base/new/$name"

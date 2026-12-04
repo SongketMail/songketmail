@@ -62,6 +62,8 @@ discard   unix  -       -       n       -       -       discard
 local     unix  -       n       n       -       -       local
 virtual   unix  -       n       n       -       -       virtual
 lmtp      unix  -       -       n       -       -       lmtp
+vmail     unix  -       n       n       -       -       pipe
+  flags=DRhu user=vmail argv=/usr/local/bin/vmail-deliver ${recipient}
 anvil     unix  -       -       n       -       1       anvil
 scache    unix  -       -       n       -       1       scache
 postlog   unix-dgram n  -       n       -       1       postlogd

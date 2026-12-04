@@ -102,6 +102,18 @@
     dest: "{{ storage_base_path }}/postfix/init/10-smtps.sh"
     mode: '0755'
 
+- name: Install Postfix vmail delivery helper into the init directory
+  ansible.builtin.copy:
+    src: vmail-deliver
+    dest: "{{ storage_base_path }}/postfix/init/vmail-deliver"
+    mode: '0755'
+
+- name: Install Postfix hook that creates the vmail user and delivery helper
+  ansible.builtin.copy:
+    src: 20-vmail.sh
+    dest: "{{ storage_base_path }}/postfix/init/20-vmail.sh"
+    mode: '0755'
+
 - name: Pre-template baseline Dovecot dovecot.conf into sovereign host storage
   ansible.builtin.template:
     src: dovecot.conf.j2
