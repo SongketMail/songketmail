@@ -33,6 +33,13 @@ passdb {
   args = /etc/dovecot/dovecot-oauth2-grant.conf.ext
 }
 
+# Lookup-only passdb so userdb lookups (LMTP delivery) can resolve local users.
+# Locked password '*' never matches a login; real logins go through the OAuth2 passdbs above.
+passdb {
+  driver = passwd-file
+  args = scheme=SHA512-CRYPT username_format=%u /etc/dovecot/dovecot-users
+}
+
 userdb {
   driver = static
   args = uid=vmail gid=vmail home=/var/vmail/indexes/%u

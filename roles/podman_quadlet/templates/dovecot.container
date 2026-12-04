@@ -8,6 +8,7 @@ Image=docker.io/dovecot/dovecot:{{ dovecot_image_tag }}
 Pod={{ cluster_prefix }}_dovecot.pod
 Volume={{ storage_base_path }}/dovecot/config/dovecot.conf:/etc/dovecot/dovecot.conf:ro,Z
 Volume={{ storage_base_path }}/dovecot/config/dovecot-oauth2.conf.ext:/etc/dovecot/dovecot-oauth2.conf.ext:ro,Z
+Volume={{ storage_base_path }}/dovecot/config/dovecot-users:/etc/dovecot/dovecot-users:ro,Z
 Volume={{ storage_base_path }}/dovecot/config/dovecot-oauth2-grant.conf.ext:/etc/dovecot/dovecot-oauth2-grant.conf.ext:ro,Z
 Volume={{ storage_base_path }}/dovecot/indexes:/var/vmail/indexes:Z
 Volume={{ storage_base_path }}/dovecot/cache:/var/vmail/cache:Z

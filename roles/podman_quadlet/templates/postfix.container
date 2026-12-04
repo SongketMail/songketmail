@@ -9,7 +9,6 @@ Pod={{ cluster_prefix }}_postfix.pod
 Volume={{ storage_base_path }}/postfix/config/main.cf:/etc/postfix/songketmail-main.cf:ro,Z
 Volume={{ storage_base_path }}/postfix/spool:/var/spool/postfix:Z
 Volume={{ storage_base_path }}/postfix/init:/docker-init.d:ro,Z
-Volume={{ storage_base_path }}/dovecot/indexes:/var/vmail/indexes:Z
 Environment=TZ=UTC
 Environment=ALLOWED_SENDER_DOMAINS=songketmail.internal
 Environment=POSTFIX_smtpd_tls_security_level=may
@@ -24,7 +23,7 @@ Environment=POSTFIX_smtpd_relay_restrictions=permit_mynetworks, permit_sasl_auth
 # static:all accepts any local-part; this is a test stage. Replace with pgsql maps (docs/postfix-dovecot.md) later.
 Environment=POSTFIX_virtual_mailbox_domains=songketmail.internal
 Environment=POSTFIX_virtual_mailbox_maps=static:all
-Environment=POSTFIX_virtual_transport=vmail
+Environment=POSTFIX_virtual_transport=lmtp:inet:{{ cluster_prefix }}-dovecot:24
 Label=fabric_cluster={{ cluster_prefix }}
 Label=service_type=postfix
 
